@@ -1,0 +1,209 @@
+{
+  "name": "Gerador de Contratos com Gemini AI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gerar-contrato",
+        "options": {
+          "responseMode": "responseNode"
+        }
+      },
+      "id": "node-webhook",
+      "name": "Webhook - Receber Dados",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "a1b2c3d4-0001-42e1-8c49-eb7d14d9b4b0"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nlet clienteData, acordoData;\n\nif (body.identificacao === 'solicitacao_contrato') {\n  clienteData = body.cliente;\n  acordoData = body.detalhes_acordo;\n} else {\n  clienteData = {\n    razao_social: body.nome_cliente || body.razao_social || 'Cliente Não Informado',\n    nome_fantasia: body.nome_fantasia || body.nome_cliente || '',\n    cpf_cnpj: body.cpf_cnpj || '',\n    email: body.email || '',\n    telefone: body.telefone || '',\n    endereco: body.endereco || ''\n  };\n  acordoData = {\n    valor_total: body.valor_contrato || body.valor_total || 0,\n    forma_pagamento: body.metodoPagamento || body.forma_pagamento || '',\n    prazo_dias: body.prazo_dias || 30,\n    escopo_texto: body.descricao_site || body.escopo_texto || ''\n  };\n}\n\nconst clienteStr = JSON.stringify(clienteData);\nconst valorFmt = Number(acordoData.valor_total).toFixed(2);\n\nconst prompt = `Você é um advogado especialista em contratos de prestação de serviços de tecnologia.\\n\\nCom base nas informações abaixo, crie um escopo de contrato detalhado e profissional em português do Brasil.\\n\\nDADOS DO CLIENTE:\\n- Nome/Razão Social: ${clienteData.razao_social}\\n- CPF/CNPJ: ${clienteData.cpf_cnpj}\\n- Telefone: ${clienteData.telefone}\\n- Endereço: ${clienteData.endereco}\\n- E-mail: ${clienteData.email}\\n\\nDADOS DO CONTRATO:\\n- Valor Total: R$ ${valorFmt}\\n- Forma de Pagamento: ${acordoData.forma_pagamento}\\n- Prazo de Execução: ${acordoData.prazo_dias} dias úteis\\n- Descrição dos Serviços: ${acordoData.escopo_texto}\\n\\nTAREFA: Gere um escopo técnico e jurídico detalhado (máximo 500 palavras) descrevendo todos os entregáveis.\\n\\nRetorne SOMENTE um JSON válido com esta estrutura exata:\\n{\\n  \"escopo_enriquecido\": \"<texto completo do escopo aqui>\",\\n  \"valor_total\": ${acordoData.valor_total},\\n  \"forma_pagamento\": \"${acordoData.forma_pagamento}\",\\n  \"prazo_dias\": ${acordoData.prazo_dias},\\n  \"cliente\": {\\n    \"razao_social\": \"${clienteData.razao_social}\",\\n    \"nome_fantasia\": \"${clienteData.nome_fantasia || clienteData.razao_social}\",\\n    \"cpf_cnpj\": \"${clienteData.cpf_cnpj}\",\\n    \"email\": \"${clienteData.email}\",\\n    \"telefone\": \"${clienteData.telefone}\",\\n    \"endereco\": \"${clienteData.endereco}\"\\n  }\\n}`;\n\nreturn [{\n  json: {\n    prompt,\n    clienteData,\n    acordoData,\n    idContratoBanco: body.id_contrato_banco || null\n  }\n}];"
+      },
+      "id": "node-prepare-prompt",
+      "name": "Code - Prepara Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code - Prepara Prompt').item.json.prompt }}"
+      },
+      "id": "node-basic-llm",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 2.0 Flash"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "node-gemini",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        700,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const geminiResponse = $input.first().json.text || $input.first().json.output || '';\nconst dadosOriginais = $('Code - Prepara Prompt').first().json;\n\nlet escopoEnriquecido, clienteData, acordoData;\n\ntry {\n  const jsonMatch = geminiResponse.match(/\\{[\\s\\S]*\\}/);\n  if (!jsonMatch) throw new Error('JSON não encontrado');\n  const parsed = JSON.parse(jsonMatch[0]);\n  escopoEnriquecido = parsed.escopo_enriquecido || geminiResponse;\n  clienteData = parsed.cliente || dadosOriginais.clienteData;\n  acordoData = {\n    valor_total: parsed.valor_total || dadosOriginais.acordoData.valor_total,\n    forma_pagamento: parsed.forma_pagamento || dadosOriginais.acordoData.forma_pagamento,\n    prazo_dias: parsed.prazo_dias || dadosOriginais.acordoData.prazo_dias,\n    escopo_texto: escopoEnriquecido\n  };\n} catch (e) {\n  escopoEnriquecido = geminiResponse;\n  clienteData = dadosOriginais.clienteData;\n  acordoData = { ...dadosOriginais.acordoData, escopo_texto: escopoEnriquecido };\n}\n\nreturn [{\n  json: {\n    contractData: {\n      escopo_texto: acordoData.escopo_texto,\n      valor_total: acordoData.valor_total,\n      forma_pagamento: acordoData.forma_pagamento,\n      prazo_dias: acordoData.prazo_dias\n    },\n    clientData: {\n      razao_social: clienteData.razao_social,\n      nome_fantasia: clienteData.nome_fantasia || clienteData.razao_social,\n      cpf_cnpj: clienteData.cpf_cnpj,\n      email: clienteData.email,\n      telefone: clienteData.telefone,\n      endereco: clienteData.endereco\n    }\n  }\n}];"
+      },
+      "id": "node-parse-gemini",
+      "name": "Code - Parseia Resposta Gemini",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api-contratos.suainteligenc.ia.br/api-contratos/api/contratos/gerar-pdf-interno",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contractData: $json.contractData, clientData: $json.clientData }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "node-http-pdf",
+      "name": "HTTP - Gerar PDF no Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/pdf"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=Contrato_Gerado.pdf"
+              }
+            ]
+          }
+        }
+      },
+      "id": "node-respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - Receber Dados": {
+      "main": [
+        [
+          {
+            "node": "Code - Prepara Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Prepara Prompt": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code - Parseia Resposta Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parseia Resposta Gemini": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Gerar PDF no Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Gerar PDF no Backend": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

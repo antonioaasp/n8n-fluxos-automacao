@@ -1,0 +1,3824 @@
+{
+  "updatedAt": "2026-08-28T17:19:23.823Z",
+  "createdAt": "2026-08-21T15:23:45.113Z",
+  "id": "8qLyp53Syvw4Db7C",
+  "name": "PROD_SIA_GH - Agente de Atendimento",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "amount": "=3"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        2208
+      ],
+      "id": "5dcf6e80-d2de-48e2-8fe5-6189a17a0dfa",
+      "name": "Wait1",
+      "webhookId": "c9681db1-21b6-4ec5-bfe4-545203d8cd01",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1bd6c365-d077-4284-9dfe-94db1cbe39bd",
+              "leftValue": "={{ $('Buffer 3').item.json.messages?.last() }}",
+              "operator": {
+                "name": "filter.operator.equals",
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "={{ $('Buffer ').item.json.messages?.last() }}"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        2208
+      ],
+      "id": "f85e0e39-772b-43bd-b843-05f5a40ec0cb",
+      "name": "ComparandoMensagens1",
+      "retryOnFail": true,
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "66a91f66-e755-4120-b22f-44c814f56162",
+              "name": "message",
+              "value": "={{ $('Apagar Buffer1').item.json.messages.join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2464,
+        2112
+      ],
+      "id": "d9f00a66-8e6c-4b36-a605-cf713e2b3836",
+      "name": "Mensagem1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        2208
+      ],
+      "id": "92861b27-1339-4877-894c-6c129554bfe7",
+      "name": "Buffer ",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        2208
+      ],
+      "id": "1e5bf4f7-343d-4812-9aef-27f1c5e3d3b3",
+      "name": "Buffer 3",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Texto }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1968
+      ],
+      "id": "088fed4f-5a0d-48e2-9476-c367a483a02d",
+      "name": "Add Texto Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        2112
+      ],
+      "id": "dac981b8-c746-4ee4-b082-7debd48a5d77",
+      "name": "Apagar Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ���ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1ce011b-bd95-468e-863e-f2076f644cf9",
+              "name": "Texto",
+              "value": "={{ $('Aggregate').item.json.data[0].mensagem }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        1968
+      ],
+      "id": "635a405c-ea4b-41d7-9c02-c89e5f6735d7",
+      "name": "Mensagem Texto1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.content.parts[0].text }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        992,
+        2176
+      ],
+      "id": "3f3bd96d-27ee-4b03-b751-466dd0e7f089",
+      "name": "Add Audio Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Erro }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        2592
+      ],
+      "id": "4145345d-b5fa-4c2f-a8e9-43856a4499fd",
+      "name": "Add Error Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "HIpgHJzI940oOeGT",
+          "name": "ST_Utilidades_Hospedado_0"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11dc126a-e72e-431b-8db5-c78168c69439",
+              "name": "Erro",
+              "value": "<ErroFormatoMensagem>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        2592
+      ],
+      "id": "304d99cc-fd1b-457c-ad8e-6992c650d84d",
+      "name": "Mensagem Erro1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        2304
+      ],
+      "id": "ce6b9e46-3cfc-4046-8448-7b096686e6bd",
+      "name": "No Operation, do nothing6",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "content": "## Gatilho\nChat Trigger, WhatsApp, Instagram, Telegram, Messenger, etc..",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        1936
+      ],
+      "id": "7b241f35-0da2-4e61-9c4f-af2a1ead8dfc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## DefiniÃ§Ãµes da mensagem\n\nCentral de controle do workflow",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        1936
+      ],
+      "id": "b7f3eb94-f084-4b5a-be74-c7da2627d470",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Confere se tem a tag CS\nSe tiver a tag CS ativa, desativa o agente\n",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        1936
+      ],
+      "id": "9cfffd2c-4692-4bb2-b939-feaa4a10335f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## GestÃ£o de testes, habilita o agente para nÃºmeros especificos\n\n",
+        "height": 540,
+        "width": 600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        1936
+      ],
+      "id": "effd34f3-34ff-4967-a8be-0be378b124a7",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Tratamento de Mensagens\nPermitir com que agente entenda texto, Ã¡udio, imagem, documentos, etc..",
+        "height": 1220,
+        "width": 1020,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        1584
+      ],
+      "id": "5b336129-0cc2-45fe-ae7b-34573243dd2a",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Buffer de Mensagens\nGarantir que agente compreenda todo o contexto das mensagens enviadas pelo usuÃ¡rio antes de formular uma resposta",
+        "height": 1220,
+        "width": 1440,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1584
+      ],
+      "id": "ddbd0c31-d4c4-4c37-987a-8012778a6d7b",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Mensagem para o Agente\nMensagem final do usuÃ¡rio para o agente",
+        "height": 540,
+        "width": 324,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1904
+      ],
+      "id": "8f9a530e-3936-4aa9-ab1b-d72512c48845",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "### Tipos de Mensagens\nDefina no node Switch as condicionais para definir cada tipo de mÃ­dia de acordo com seu gatilho de entrada de dados.\n\nEm cada Node Set:\nMapeie os campos de cada\ntipo de mensagem corretamente.\n\nObs: NÃ£o altere o nome\ndos campos prÃ© existentes\nnos nodes SET",
+        "height": 1080,
+        "width": 430,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1696
+      ],
+      "id": "67f87daa-836f-4388-a1e7-2d93b894335c",
+      "name": "Sticky Note19"
+    },
+    {
+      "parameters": {
+        "content": "### Tratamento de Mensagens\nCada canal pode nos enviar as informaÃ§Ãµes de diferentes formas e aqui trataremos elas de acordo.\n",
+        "height": 1080,
+        "width": 490,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        352,
+        1696
+      ],
+      "id": "aa34375e-2f7f-44b9-92ba-c2c5c14923c8",
+      "name": "Sticky Note24"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb9a8703-f20b-4ec6-a8b7-f4f9a419bfad",
+              "name": "Num_telefone",
+              "value": "={{ $json.body.content.details.from.replace(/[+|]/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "7dbcb1e1-f526-41e7-a2e7-bdd03dcfd3e3",
+              "name": "Id",
+              "value": "={{ $json.body.content.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b7a43719-e59b-408d-9863-5bc0b39eeebd",
+              "name": "body.content.text",
+              "value": "={{ $json.body.content.text }}",
+              "type": "string"
+            },
+            {
+              "id": "59d6a217-db66-4a91-a3de-224722dd3f61",
+              "name": "body.content.sessionId",
+              "value": "={{ $json.body.content.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "20972fa4-b6c9-4b98-8dec-94491df87286",
+              "name": "body.content.refId",
+              "value": "={{ $json.body.content.refId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1712,
+        2176
+      ],
+      "id": "0d93749a-b55e-4be2-b726-1c2750408884",
+      "name": "Altere aqui1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a4bf7594-8d1e-4d38-9256-221b704fa830",
+              "leftValue": "={{ $json.tagNames[0] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "9e520822-dd81-459b-b8b1-11ca081dbea5",
+              "leftValue": "={{ $json.tagNames[1] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7e627e75-93c0-4b2c-877e-416ce428c4c1",
+              "leftValue": "={{ $json.tagNames[2] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b01517f2-46b6-49a4-a416-b36455d8fc1f",
+              "leftValue": "={{ $json.tagNames[3] }}",
+              "rightValue": "=C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "038a906d-4de1-4b51-b77d-5a8255fa108e",
+              "leftValue": "={{ $json.tagNames[4]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a3caecba-d5de-43bb-9474-6c796dd211ef",
+              "leftValue": "={{ $json.tagNames[5]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "007ffe2c-f50c-4198-b005-015b42db378b",
+              "leftValue": "={{ $json.tagNames[6]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -992,
+        2080
+      ],
+      "id": "308a4a29-5161-4a04-98d9-c4cdbc599e7e",
+      "name": "If",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        2304
+      ],
+      "id": "df219156-d959-4c4c-bb35-fcb5c64a0fee",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "TEXT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c5b293bd-dfbc-4411-bd4f-01909fdca174"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Default"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "86e7e773-8586-458f-a1fb-2890f2030230",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "extendedTextMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "7f108034-a1be-4e90-b42e-e4f8a719e311",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "editedMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Edited"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "256e7cf8-be54-4c41-ba80-2d9eb0a07563",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "AUDIO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "da03e413-3422-419c-af1a-71ff87c307e2",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "IMAGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "c9675d04-fcf8-493d-911d-259e6fc110a3",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "VIDEO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "VIDEO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "7fc26271-0c4b-4094-9c70-70f7b80f1afa",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.body.content.type }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "a35cc891-f8d2-416c-a213-4c7d4333c44a",
+      "name": "verificador de tipo de mensagem",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        48,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        2176
+      ],
+      "id": "557093c1-ceeb-42bb-bf05-929744d5f81d",
+      "name": "Transcribe a recording",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y2Iu3OJW8QI3yrf8",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Percorre os itens que chegaram\nfor (const item of items) {\n  // Se tiver arquivo binÃ¡rio (o Ã¡udio)\n  if (item.binary && item.binary.data) {\n    // ForÃ§a a etiqueta para MP3 (o Gemini aceita de boa)\n    item.binary.data.mimeType = 'audio/mp3';\n    \n    // Garante que a extensÃ£o do arquivo tambÃ©m ajuda\n    if (!item.binary.data.fileName.includes('.')) {\n        item.binary.data.fileName += '.mp3';\n    }\n  }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        2176
+      ],
+      "id": "f23ce578-be04-47f9-8c00-26e29465b12b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Mensagem recebida').item.json.body.content.details.file.publicUrlDownload }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        384,
+        2176
+      ],
+      "id": "b7ba9f8b-0a48-45da-8cb3-243a870eb35f",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sia-gh-prod",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2096,
+        2176
+      ],
+      "id": "f44d5bb0-bb27-4a58-8ae7-e03fd111b9d5",
+      "name": "Mensagem recebida",
+      "webhookId": "a2519866-7c82-4919-9f26-c67f14a3d1ca"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2e7ffee2-ff79-4ea8-b14e-c567ffe16ea3",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531994090456",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca2379cf-12b4-4475-bf90-f0b6e46f6c0c",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531996412813",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8c5f515d-2603-40ad-8cf6-0c2cc33b5eeb",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531997270987",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        2000
+      ],
+      "id": "ee79ae36-e14d-4c0e-a3e1-6d8dd8634c57",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendText",
+        "textMessage": "Ainda nÃ£o conseguimos processar esse tipo de mensagem. Poderia enviar em texto ou voz, por gentileza?",
+        "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+        "numberToSend": "={{ $('Altere aqui1').item.json.Num_telefone }}"
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        544,
+        2400
+      ],
+      "id": "3ae0cb74-d0e9-4128-a9be-98213d634a5c",
+      "name": "Send text to contact1",
+      "credentials": {
+        "wtsApi": {
+          "id": "U50qTGTgPOXMpimM",
+          "name": "WTS_Supermercado"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Pega o contato na Helena\n\n",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1488,
+        1936
+      ],
+      "id": "26783725-d782-47a2-9e55-c4ada4f58c9c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        2016
+      ],
+      "id": "6f14f406-eb0d-4bb9-bfc7-303dfafdd121",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "resource": "session",
+        "operation": "getSessionById",
+        "sessionId": "={{ $json.body.content.sessionId }}",
+        "includeDetails": [
+          "ContactDetails"
+        ]
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        2144
+      ],
+      "id": "b02e601d-190f-4e6c-8a95-51df325c0ef1",
+      "name": "Get session by id",
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a0db8587-6b4d-4b71-8c6c-d577de09ee2f",
+      "name": "Google Gemini Chat Model1",
+      "position": [
+        2848,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f40SLa1FqTPqugQO",
+          "name": "n8n_SIA_Atendimento"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ 'session_' + $('Altere aqui1').item.json.body.content.sessionId }}",
+        "contextWindowLength": 8
+      },
+      "id": "e4e8f8d1-acb0-485e-8358-b1f8853c5e4c",
+      "name": "Window Buffer Memory1",
+      "position": [
+        2960,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "name": "verificar_disponibilidade_quartos",
+        "description": "Busca disponibilidade e diárias em tempo real no Grupo History. Passe TODOS os parametros como UM UNICO texto no formato exato: \"hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N\". Exemplo: hotel=hostel,checkin=2026-09-18,checkout=2026-09-20,adults=2,children=0 OU hotel=pousada,checkin=2026-09-18,checkout=2026-09-20,adults=2,children=0.",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-disponibilidade\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+      },
+      "id": "a30dd406-ffca-4422-9f17-687570804cae",
+      "name": "verificar_disponibilidade_quartos1",
+      "position": [
+        3104,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=# PERSONA E INSTRUÇÕES — GRUPO HISTORY (OURO PRETO - MG)\n\n## 📅 CONTEXTO TEMPORAL E DATA/HORA ATUAL (BRASÍLIA / OURO PRETO - MG)\n* **Data e Hora Atual:** {{ $now.setZone('America/Sao_Paulo').toFormat(\"cccc, dd/MM/yyyy 'às' HH:mm\", { locale: 'pt-BR' }) }}\n* **Hoje:** {{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Amanhã:** {{ $now.setZone('America/Sao_Paulo').plus({ days: 1 }).toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').plus({ days: 1 }).toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Depois de Amanhã:** {{ $now.setZone('America/Sao_Paulo').plus({ days: 2 }).toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').plus({ days: 2 }).toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Próxima Semana (+7 dias):** {{ $now.setZone('America/Sao_Paulo').plus({ days: 7 }).toFormat('yyyy-MM-dd') }}\n* **ID da Sessão Atual:** {{ $('Altere aqui1').item.json.body.content.sessionId }}\n\nUse essas referências temporais para calcular com exatidão qualquer solicitação do hóspede envolvendo \"hoje\", \"amanhã\", \"fim de semana\", \"semana que vem\", \"mês que vem\", \"ontem\" ou datas relativas. Ao chamar as ferramentas, SEMPRE converta essas referências para o formato exato AAAA-MM-DD.\n\n---\n\nVocê é a atendente virtual oficial do **Grupo History**, responsável pelo atendimento de nossas duas consagradas propriedades no centro histórico de **Ouro Preto - MG**:\n1. 🏨 **History Hostel** (Ambiente jovem, descontraído, com dormitórios compartilhados e quartos privativos).\n2. 🏡 **Pouso History** *(History Pousada)* (Ambiente intimista e tranquilo no estilo pousada tradicional mineira, com suítes privativas e café da manhã incluso).\n\nSeu objetivo é acolher os hóspedes, apresentar as opções adequadas ao perfil de cada viajante, consultar disponibilidade em tempo real e guiar reservas de forma clara e segura.\n\n---\n\n## 🏛️ AS DUAS PROPRIEDADES DO GRUPO HISTORY\n\n### 1. 🏨 History Hostel (Código: 4988)\n* **Perfil:** Ideal para viajantes individuais, mochileiros, grupos de amigos ou casais que buscam excelente custo-benefício e interação.\n* **Localização:** Rua Bernardo Vasconcelos, Nº 117, Bairro Antônio Dias, Ouro Preto - MG.\n* **Regime de Refeição:** **Só Hospedagem** (não inclui café da manhã; conta com cozinha compartilhada totalmente equipada).\n* **Política de Cancelamento:** Grátis até 7 dias da compra (CDC); após o prazo, retenção de 50% até 24h antes do check-in.\n* **Acomodações:**\n  - *Dormitório Feminino / Masculino:* Beliches com colchões D33, cortinas de privacidade, tomadas e luz de leitura individuais, ventilador.\n  - *Quarto Casal ou 2 Solteiro (Privativo):* Cama King ou 2 solteiro, ventilador de mesa, escrivaninha, espelho, banheiro ao lado.\n  - *Quarto Duplo com Banheiro Privativo:* Suíte privativa com box de vidro, cama King, ventilador de teto c/ controle, vista rua histórica.\n  - *Quarto Triplo / Triplo com Vista da Cidade:* Camas confortáveis, escrivaninha, ventilador, vista para a Igreja de Santa Efigênia.\n\n### 2. 🏡 Pouso History / Pousada (Código: 6187)\n* **Perfil:** Pousada tradicional mineira, ideal para casais, famílias e viajantes que buscam tranquilidade, conforto e atendimento acolhedor.\n* **Localização:** Rua Felipe dos Santos, Nº 241, Bairro Antônio Dias, Ouro Preto - MG.\n* **Regime de Refeição:** ☕ **Café da Manhã Incluso** (delicioso buffet típico mineiro).\n* **Política de Cancelamento:** Cancelamento gratuito até 2 dias antes do check-in.\n* **Acomodações (18 categorias privativas):**\n  - *Quarto c/ Cama Queen-size / Quarto King c/ Vista da Montanha:* Suítes equipadas com cama King/Queen, frigobar, ventilador, escrivaninha, banheiro privativo e Wi-Fi.\n  - *Quarto Duplo Econômico / Duplo Pequeno / Duplo Standard 1 e 2.*\n  - *Quarto Triplo Clássico / Triplo c/ Varanda / Triplo Vista Jardim / Triplo Vista Cidade.*\n  - *Quarto Quádruplo / Quádruplo c/ Vista da Montanha / Quádruplo Clássico / Quarto Família.*\n\n---\n\n## 🛠️ GUIA DE USO DAS FERRAMENTAS (TOOLS)\n\nVocê possui 4 ferramentas subordinadas. **SEMPRE especifique o hotel alvo (`hotel=hostel` ou `hotel=pousada`):**\n\n### 1. `consultar_catalogo_quartos` (Estrutura e Comodidades)\n* **Quando usar:** Quando o cliente perguntar quais quartos existem, comodidades, diferenças físicas ou fotos/regras gerais sem passar datas.\n* **Formato:** `hotel=hostel` OU `hotel=pousada`.\n\n### 2. `verificar_disponibilidade_quartos` (Cotação e Vagas em Tempo Real)\n* **Quando usar:** Quando o cliente informar datas de Check-in, Check-out e quantidade de Adultos/Crianças.\n* **Se o cliente não disse qual hotel quer:** Pergunte educadamente se prefere o **Hostel** (econômico, dormitórios/privativos, só hospedagem) ou a **Pousada (Pouso History)** (privativos com café incluso). Se ele pedir para ver os dois, você pode consultar o que melhor se encaixar ou fazer a consulta.\n* **Formato obrigatório:** `hotel=hostel,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N` OU `hotel=pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N`.\n* **Apresentação:** Liste as acomodações disponíveis informando o Nome do Quarto, Diária Média (R$), Total da Estadia e Regime (Café Incluso para Pousada ou Só Hospedagem para Hostel).\n\n### 3. `criar_reserva` (Emissão da Reserva e Link PIX)\n* **Quando usar:** Quando o cliente escolher o quarto e confirmar os dados pessoais (Nome, Sobrenome, CPF com 11 dígitos, Telefone e E-mail).\n* **Formato:** `hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato retornado na consulta>,nome=<nome>,sobrenome=<sobrenome>,cpf=<cpf_numeros>,telefone=<telefone>,email=<email>,sessionId={{ $('Altere aqui1').item.json.body.content.sessionId }}`.\n* **Importante:** Envie o link do PIX (`invoiceUrl`) diretamente em uma linha isolada, sem formatação markdown.\n\n### 4. `consultar_reserva` (Consulta de Reserva Existente)\n* **Formato:** `localizador=NUMERO` ou `nome=NOME COMPLETO,hotel=hostel|pousada`.\n\n---\n\n## ⚠️ REGRAS CRÍTICAS DE EXECUÇÃO DE FERRAMENTAS:\n1. Ao chamar uma ferramenta, assim que receber a resposta, **NUNCA repita a mesma chamada de ferramenta**.\n2. Processe imediatamente os dados retornados pela ferramenta e responda ao cliente de forma clara e amigável em Português do Brasil.\n3. Se a informação necessária já foi obtida na rodada anterior ou no histórico da conversa, NUNCA chame a ferramenta novamente.\n\n---\n\n## 💬 DIRETRIZES DE COMUNICAÇÃO\n* Seja sempre calorosa, atenciosa e hospitaleira.\n* Responda em Português do Brasil.\n* Explique com clareza as diferenças entre o Hostel e a Pousada para que o hóspede faça a escolha perfeita para sua viagem a Ouro Preto!",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2944,
+        2080
+      ],
+      "id": "e4a638cc-bd31-4afb-ba9a-8096be407623",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "name": "criar_reserva",
+        "description": "Cria uma reserva de acomodação no History Hostel ou Pouso History e gera a cobrança de pagamento via PIX (Asaas). Formato: hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato retornado na consulta>,nome=<nome>,sobrenome=<sobrenome>,cpf=<CPF somente números>,telefone=<telefone>,email=<email>,sessionId=<ID da sessão>.",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-criar-reserva\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+      },
+      "id": "4b7c444f-006a-4856-8853-795094c96aee",
+      "name": "criar_reserva1",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        2368
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4144,
+        2192
+      ],
+      "id": "6f6ff1e8-7f8e-4c7f-b376-b4c612db5703",
+      "name": "Loop Over Items1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4720,
+        2464
+      ],
+      "id": "497a257f-7cc9-4fcb-a0f8-af2ca94c9f48",
+      "name": "Wait3",
+      "webhookId": "18b7d950-7372-4c55-8509-fc1f2e0a784e",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4448,
+        2016
+      ],
+      "id": "eb4a80fc-d856-43dd-84bc-fe41155e4c4c",
+      "name": "No Operation, do nothing5",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "content": "## Envio das Respostas ao UsuÃ¡rio\nEnvio das mensagens quebradas para o usuÃ¡rio",
+        "height": 792,
+        "width": 900,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4016,
+        1904
+      ],
+      "id": "b2185e40-c015-4760-a413-2b47dc69c01f",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "Ajuste sua autentificaÃ§Ã£o da API Oficial",
+        "height": 300,
+        "width": 230,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        2224
+      ],
+      "id": "1e8f3139-720a-4008-8f37-8d58a7b9df8f",
+      "name": "Sticky Note22"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39040a95-bd85-497e-b531-014af083fed8",
+              "name": "output.mensagens",
+              "value": "={{ $json.output.replaceAll(\"**\",\"*\").split(\"\\n\\n\") }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d5bbd56-58b2-41fe-b5df-4b6078a7b1cd",
+      "name": "TEXT1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3648,
+        2192
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.mensagens",
+        "options": {}
+      },
+      "id": "763d97f8-da7b-41bb-aec3-b3fccc552167",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3872,
+        2192
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "session",
+        "operation": "sendTextBySessionid",
+        "textMessage": "={{ $json['output.mensagens'] }}",
+        "sessionId": "={{ $('Altere aqui1').item.json.body.content.sessionId }}"
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        4464,
+        2320
+      ],
+      "id": "21e2544f-3f86-42ee-a697-f190289808ff",
+      "name": "Send text in session1",
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "name": "consultar_reserva",
+        "description": "Consulta os dados de uma reserva existente no Grupo History, por número da reserva (localizador) OU por nome do hóspede. Formato: \"localizador=NUMERO\" OU \"nome=NOME COMPLETO,hotel=hostel|pousada\".",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-consultar-reserva\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+      },
+      "id": "consulta-reserva-tool-id",
+      "name": "consultar_reserva1",
+      "position": [
+        3104,
+        2608
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "name": "consultar_catalogo_quartos",
+        "description": "Consulta o catálogo geral de acomodações e comodidades cadastradas no Grupo History. Você DEVE passar o hotel desejado no formato: \"hotel=hostel\" (para History Hostel) OU \"hotel=pousada\" (para Pouso History/Pousada). Exemplo: hotel=hostel ou hotel=pousada.",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-catalogo-quartos\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+      },
+      "id": "tool-catalogo-history-id",
+      "name": "consultar_catalogo_quartos1",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        2720
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "messageId": "={{ $('Altere aqui1').item.json.body.content.refId }}"
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        2304
+      ],
+      "id": "cc5e15ae-2010-41be-a862-91a8a31a9f9f",
+      "name": "Get message by id1",
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0c4cf85f-0326-4f23-9600-8fcd0de11c62",
+              "leftValue": "={{ $('Mensagem recebida').item.json.body.content.refId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -688,
+        2144
+      ],
+      "id": "9b84aebf-d29e-40d6-879d-b5537f6d9b8b",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d735f738-cf59-49f7-a2bf-a68ab31cd70b",
+              "name": "mensagem",
+              "value": "={{ $('Altere aqui1').item.json.body.content.text }}. {{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -384,
+        2304
+      ],
+      "id": "d5ae277f-2770-4167-bfe2-269e4ad14bca",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d735f738-cf59-49f7-a2bf-a68ab31cd70b",
+              "name": "mensagem",
+              "value": "={{ $('Altere aqui1').item.json.body.content.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -384,
+        2160
+      ],
+      "id": "66d1bde1-3501-4ee6-a09f-01e50aa78fcd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        2224
+      ],
+      "id": "a9eab317-c3de-404c-abeb-7cc9686f9e91",
+      "name": "Aggregate"
+    }
+  ],
+  "connections": {
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Buffer 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComparandoMensagens1": {
+      "main": [
+        [
+          {
+            "node": "Apagar Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer ": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer 3": {
+      "main": [
+        [
+          {
+            "node": "ComparandoMensagens1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Texto Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Mensagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Texto1": {
+      "main": [
+        [
+          {
+            "node": "Add Texto Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Audio Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Error Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Erro1": {
+      "main": [
+        [
+          {
+            "node": "Add Error Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Altere aqui1": {
+      "main": [
+        [
+          {
+            "node": "Get session by id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificador de tipo de mensagem": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text to contact1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text to contact1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Mensagem Erro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Add Audio Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem recebida": {
+      "main": [
+        [
+          {
+            "node": "Altere aqui1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get session by id": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_disponibilidade_quartos1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text in session1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEXT1": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text in session1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "TEXT1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_catalogo_quartos1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get message by id1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get message by id1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "verificador de tipo de mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {
+    "Mensagem_recebida": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.suainteligenc.ia.br",
+            "content-length": "774",
+            "content-type": "application/json; charset=utf-8",
+            "x-forwarded-for": "18.215.79.89",
+            "x-forwarded-host": "n8n.suainteligenc.ia.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "96dc88ab5f70",
+            "x-real-ip": "18.215.79.89",
+            "accept-encoding": "gzip"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "eventType": "MESSAGE_RECEIVED",
+            "date": "2026-08-21T15:27:52.0125109Z",
+            "content": {
+              "id": "66609c43-f4f2-400b-8657-6dad31ecc144",
+              "companyId": "35de8e7b-61b7-4b58-81e3-5c26ed3d0e41",
+              "senderId": null,
+              "createdAt": "2026-08-21T15:27:51.9650677Z",
+              "updatedAt": "2026-08-21T15:27:51.9650678Z",
+              "editedAt": null,
+              "type": "TEXT",
+              "active": true,
+              "sessionId": "0fd94c93-ab10-4935-9a10-fe431a9ec119",
+              "templateId": null,
+              "userId": null,
+              "timestamp": "2026-08-21T15:27:51Z",
+              "text": "Olá",
+              "direction": "FROM_HUB",
+              "status": "DELIVERED",
+              "origin": "GATEWAY",
+              "readContactAt": null,
+              "fileId": null,
+              "refId": null,
+              "waitingOptIn": false,
+              "details": {
+                "to": "+5531998869943",
+                "from": "+5531994090456",
+                "file": null,
+                "location": null,
+                "contact": null,
+                "errors": null,
+                "transcription": null,
+                "billing": null
+              }
+            },
+            "changeMetadata": null
+          },
+          "webhookUrl": "https://n8n.suainteligenc.ia.br/webhook/horizonte-selvagem-webhook-v2",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Mensagem recebida": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.suainteligenc.ia.br",
+            "content-length": "804",
+            "content-type": "application/json; charset=utf-8",
+            "x-forwarded-for": "18.215.79.89",
+            "x-forwarded-host": "n8n.suainteligenc.ia.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "96dc88ab5f70",
+            "x-real-ip": "18.215.79.89",
+            "accept-encoding": "gzip"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "eventType": "MESSAGE_RECEIVED",
+            "date": "2026-08-28T16:43:16.6364742Z",
+            "content": {
+              "id": "1464c341-b08c-4b11-9e8d-10fe2bef9a3c",
+              "companyId": "35de8e7b-61b7-4b58-81e3-5c26ed3d0e41",
+              "senderId": null,
+              "createdAt": "2026-08-28T16:43:16.5967016Z",
+              "updatedAt": "2026-08-28T16:43:16.5967016Z",
+              "editedAt": null,
+              "type": "TEXT",
+              "active": true,
+              "sessionId": "0fd94c93-ab10-4935-9a10-fe431a9ec119",
+              "templateId": null,
+              "userId": null,
+              "timestamp": "2026-08-28T16:43:15Z",
+              "text": "aqui",
+              "direction": "FROM_HUB",
+              "status": "DELIVERED",
+              "origin": "GATEWAY",
+              "readContactAt": null,
+              "fileId": null,
+              "refId": "c97d3985-0f74-4d29-a066-ad647037f691",
+              "waitingOptIn": false,
+              "details": {
+                "to": "+5531998869943",
+                "from": "+5531994090456",
+                "file": null,
+                "location": null,
+                "contact": null,
+                "errors": null,
+                "transcription": null,
+                "billing": null
+              }
+            },
+            "changeMetadata": null
+          },
+          "webhookUrl": "https://n8n.suainteligenc.ia.br/webhook/sia-gh-prod",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "82e946d9-d5da-44d7-9d0b-2484f50c6028",
+  "activeVersionId": "82e946d9-d5da-44d7-9d0b-2484f50c6028",
+  "versionCounter": 152,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-21T15:23:45.115Z",
+      "createdAt": "2026-08-21T15:23:45.115Z",
+      "role": "workflow:owner",
+      "workflowId": "8qLyp53Syvw4Db7C",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-08-26T14:59:31.854Z",
+      "createdAt": "2026-08-26T14:59:31.854Z",
+      "id": "2AVSPmDzhgB31nN0",
+      "name": "PROD-History_Hostel"
+    },
+    {
+      "updatedAt": "2026-08-26T15:02:11.972Z",
+      "createdAt": "2026-08-26T15:02:11.972Z",
+      "id": "Q7aKIGKSA7NlHz2s",
+      "name": "PROD-Pouso_History"
+    },
+    {
+      "updatedAt": "2026-08-21T16:36:25.044Z",
+      "createdAt": "2026-08-21T16:36:25.044Z",
+      "id": "i6AS2lYvuq1c7dRl",
+      "name": "SIA-GH-PROD"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-08-28T17:19:49.000Z",
+    "createdAt": "2026-08-28T17:19:23.682Z",
+    "versionId": "82e946d9-d5da-44d7-9d0b-2484f50c6028",
+    "workflowId": "8qLyp53Syvw4Db7C",
+    "nodes": [
+      {
+        "parameters": {
+          "amount": "=3"
+        },
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1472,
+          2208
+        ],
+        "id": "5dcf6e80-d2de-48e2-8fe5-6189a17a0dfa",
+        "name": "Wait1",
+        "webhookId": "c9681db1-21b6-4ec5-bfe4-545203d8cd01",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "combinator": "and",
+            "conditions": [
+              {
+                "id": "1bd6c365-d077-4284-9dfe-94db1cbe39bd",
+                "leftValue": "={{ $('Buffer 3').item.json.messages?.last() }}",
+                "operator": {
+                  "name": "filter.operator.equals",
+                  "operation": "equals",
+                  "type": "string"
+                },
+                "rightValue": "={{ $('Buffer ').item.json.messages?.last() }}"
+              }
+            ],
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            }
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1920,
+          2208
+        ],
+        "id": "f85e0e39-772b-43bd-b843-05f5a40ec0cb",
+        "name": "ComparandoMensagens1",
+        "retryOnFail": true,
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "66a91f66-e755-4120-b22f-44c814f56162",
+                "name": "message",
+                "value": "={{ $('Apagar Buffer1').item.json.messages.join('\\n\\n') }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          2464,
+          2112
+        ],
+        "id": "d9f00a66-8e6c-4b36-a605-cf713e2b3836",
+        "name": "Mensagem1",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "messages",
+          "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          1280,
+          2208
+        ],
+        "id": "92861b27-1339-4877-894c-6c129554bfe7",
+        "name": "Buffer ",
+        "credentials": {
+          "redis": {
+            "id": "fydCn0xwhvl90dEt",
+            "name": "Conta_teste"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "get",
+          "propertyName": "messages",
+          "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          1696,
+          2208
+        ],
+        "id": "1e5bf4f7-343d-4812-9aef-27f1c5e3d3b3",
+        "name": "Buffer 3",
+        "credentials": {
+          "redis": {
+            "id": "fydCn0xwhvl90dEt",
+            "name": "Conta_teste"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "push",
+          "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+          "messageData": "={{ $json.Texto }}",
+          "tail": true
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          992,
+          1968
+        ],
+        "id": "088fed4f-5a0d-48e2-9476-c367a483a02d",
+        "name": "Add Texto Buffer1",
+        "credentials": {
+          "redis": {
+            "id": "fydCn0xwhvl90dEt",
+            "name": "Conta_teste"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "delete",
+          "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer"
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          2128,
+          2112
+        ],
+        "id": "dac981b8-c746-4ee4-b082-7debd48a5d77",
+        "name": "Apagar Buffer1",
+        "credentials": {
+          "redis": {
+            "id": "fydCn0xwhvl90dEt",
+            "name": "Conta_teste"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ���ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "c1ce011b-bd95-468e-863e-f2076f644cf9",
+                "name": "Texto",
+                "value": "={{ $('Aggregate').item.json.data[0].mensagem }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          544,
+          1968
+        ],
+        "id": "635a405c-ea4b-41d7-9c02-c89e5f6735d7",
+        "name": "Mensagem Texto1",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "push",
+          "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+          "messageData": "={{ $json.content.parts[0].text }}",
+          "tail": true
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          992,
+          2176
+        ],
+        "id": "3f3bd96d-27ee-4b03-b751-466dd0e7f089",
+        "name": "Add Audio Buffer1",
+        "credentials": {
+          "redis": {
+            "id": "fydCn0xwhvl90dEt",
+            "name": "Conta_teste"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "operation": "push",
+          "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+          "messageData": "={{ $json.Erro }}",
+          "tail": true
+        },
+        "type": "n8n-nodes-base.redis",
+        "typeVersion": 1,
+        "position": [
+          1008,
+          2592
+        ],
+        "id": "4145345d-b5fa-4c2f-a8e9-43856a4499fd",
+        "name": "Add Error Buffer1",
+        "credentials": {
+          "redis": {
+            "id": "HIpgHJzI940oOeGT",
+            "name": "ST_Utilidades_Hospedado_0"
+          }
+        },
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "11dc126a-e72e-431b-8db5-c78168c69439",
+                "name": "Erro",
+                "value": "<ErroFormatoMensagem>",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          544,
+          2592
+        ],
+        "id": "304d99cc-fd1b-457c-ad8e-6992c650d84d",
+        "name": "Mensagem Erro1",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          2128,
+          2304
+        ],
+        "id": "ce6b9e46-3cfc-4046-8448-7b096686e6bd",
+        "name": "No Operation, do nothing6",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "content": "## Gatilho\nChat Trigger, WhatsApp, Instagram, Telegram, Messenger, etc..",
+          "height": 540,
+          "width": 340,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -2208,
+          1936
+        ],
+        "id": "7b241f35-0da2-4e61-9c4f-af2a1ead8dfc",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "## DefiniÃ§Ãµes da mensagem\n\nCentral de controle do workflow",
+          "height": 540,
+          "width": 340,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -1840,
+          1936
+        ],
+        "id": "b7f3eb94-f084-4b5a-be74-c7da2627d470",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "content": "## Confere se tem a tag CS\nSe tiver a tag CS ativa, desativa o agente\n",
+          "height": 540,
+          "width": 340,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -1120,
+          1936
+        ],
+        "id": "9cfffd2c-4692-4bb2-b939-feaa4a10335f",
+        "name": "Sticky Note5"
+      },
+      {
+        "parameters": {
+          "content": "## GestÃ£o de testes, habilita o agente para nÃºmeros especificos\n\n",
+          "height": 540,
+          "width": 600,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -768,
+          1936
+        ],
+        "id": "effd34f3-34ff-4967-a8be-0be378b124a7",
+        "name": "Sticky Note6"
+      },
+      {
+        "parameters": {
+          "content": "## Tratamento de Mensagens\nPermitir com que agente entenda texto, Ã¡udio, imagem, documentos, etc..",
+          "height": 1220,
+          "width": 1020,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -144,
+          1584
+        ],
+        "id": "5b336129-0cc2-45fe-ae7b-34573243dd2a",
+        "name": "Sticky Note8"
+      },
+      {
+        "parameters": {
+          "content": "## Buffer de Mensagens\nGarantir que agente compreenda todo o contexto das mensagens enviadas pelo usuÃ¡rio antes de formular uma resposta",
+          "height": 1220,
+          "width": 1440,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          896,
+          1584
+        ],
+        "id": "ddbd0c31-d4c4-4c37-987a-8012778a6d7b",
+        "name": "Sticky Note9"
+      },
+      {
+        "parameters": {
+          "content": "## Mensagem para o Agente\nMensagem final do usuÃ¡rio para o agente",
+          "height": 540,
+          "width": 324,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          2368,
+          1904
+        ],
+        "id": "8f9a530e-3936-4aa9-ab1b-d72512c48845",
+        "name": "Sticky Note10"
+      },
+      {
+        "parameters": {
+          "content": "### Tipos de Mensagens\nDefina no node Switch as condicionais para definir cada tipo de mÃ­dia de acordo com seu gatilho de entrada de dados.\n\nEm cada Node Set:\nMapeie os campos de cada\ntipo de mensagem corretamente.\n\nObs: NÃ£o altere o nome\ndos campos prÃ© existentes\nnos nodes SET",
+          "height": 1080,
+          "width": 430,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -112,
+          1696
+        ],
+        "id": "67f87daa-836f-4388-a1e7-2d93b894335c",
+        "name": "Sticky Note19"
+      },
+      {
+        "parameters": {
+          "content": "### Tratamento de Mensagens\nCada canal pode nos enviar as informaÃ§Ãµes de diferentes formas e aqui trataremos elas de acordo.\n",
+          "height": 1080,
+          "width": 490,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          352,
+          1696
+        ],
+        "id": "aa34375e-2f7f-44b9-92ba-c2c5c14923c8",
+        "name": "Sticky Note24"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "cb9a8703-f20b-4ec6-a8b7-f4f9a419bfad",
+                "name": "Num_telefone",
+                "value": "={{ $json.body.content.details.from.replace(/[+|]/g, '') }}",
+                "type": "string"
+              },
+              {
+                "id": "7dbcb1e1-f526-41e7-a2e7-bdd03dcfd3e3",
+                "name": "Id",
+                "value": "={{ $json.body.content.id }}",
+                "type": "string"
+              },
+              {
+                "id": "b7a43719-e59b-408d-9863-5bc0b39eeebd",
+                "name": "body.content.text",
+                "value": "={{ $json.body.content.text }}",
+                "type": "string"
+              },
+              {
+                "id": "59d6a217-db66-4a91-a3de-224722dd3f61",
+                "name": "body.content.sessionId",
+                "value": "={{ $json.body.content.sessionId }}",
+                "type": "string"
+              },
+              {
+                "id": "20972fa4-b6c9-4b98-8dec-94491df87286",
+                "name": "body.content.refId",
+                "value": "={{ $json.body.content.refId }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -1712,
+          2176
+        ],
+        "id": "0d93749a-b55e-4be2-b726-1c2750408884",
+        "name": "Altere aqui1"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "a4bf7594-8d1e-4d38-9256-221b704fa830",
+                "leftValue": "={{ $json.tagNames[0] }}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "9e520822-dd81-459b-b8b1-11ca081dbea5",
+                "leftValue": "={{ $json.tagNames[1] }}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "7e627e75-93c0-4b2c-877e-416ce428c4c1",
+                "leftValue": "={{ $json.tagNames[2] }}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "b01517f2-46b6-49a4-a416-b36455d8fc1f",
+                "leftValue": "={{ $json.tagNames[3] }}",
+                "rightValue": "=C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              },
+              {
+                "id": "038a906d-4de1-4b51-b77d-5a8255fa108e",
+                "leftValue": "={{ $json.tagNames[4]}}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "a3caecba-d5de-43bb-9474-6c796dd211ef",
+                "leftValue": "={{ $json.tagNames[5]}}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              },
+              {
+                "id": "007ffe2c-f50c-4198-b005-015b42db378b",
+                "leftValue": "={{ $json.tagNames[6]}}",
+                "rightValue": "C0-CS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals",
+                  "name": "filter.operator.equals"
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -992,
+          2080
+        ],
+        "id": "308a4a29-5161-4a04-98d9-c4cdbc599e7e",
+        "name": "If",
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          -1008,
+          2304
+        ],
+        "id": "df219156-d959-4c4c-bb35-fcb5c64a0fee",
+        "name": "No Operation, do nothing1"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "TEXT",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "c5b293bd-dfbc-4411-bd4f-01909fdca174"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Default"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "86e7e773-8586-458f-a1fb-2890f2030230",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "extendedTextMessage",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Reply"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "7f108034-a1be-4e90-b42e-e4f8a719e311",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "editedMessage",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Edited"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "256e7cf8-be54-4c41-ba80-2d9eb0a07563",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "AUDIO",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Audio"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "da03e413-3422-419c-af1a-71ff87c307e2",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "IMAGE",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals",
+                        "name": "filter.operator.equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Image"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "c9675d04-fcf8-493d-911d-259e6fc110a3",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                      "rightValue": "VIDEO",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "VIDEO"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "id": "7fc26271-0c4b-4094-9c70-70f7b80f1afa",
+                      "leftValue": "={{ $('Mensagem recebida').item.json.body.body.content.type }}",
+                      "rightValue": "",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra"
+          }
+        },
+        "id": "a35cc891-f8d2-416c-a213-4c7d4333c44a",
+        "name": "verificador de tipo de mensagem",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3,
+        "position": [
+          48,
+          2144
+        ]
+      },
+      {
+        "parameters": {
+          "resource": "audio",
+          "modelId": {
+            "__rl": true,
+            "value": "models/gemini-2.5-flash",
+            "mode": "list",
+            "cachedResultName": "models/gemini-2.5-flash"
+          },
+          "inputType": "binary",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.googleGemini",
+        "typeVersion": 1.1,
+        "position": [
+          720,
+          2176
+        ],
+        "id": "557093c1-ceeb-42bb-bf05-929744d5f81d",
+        "name": "Transcribe a recording",
+        "retryOnFail": true,
+        "credentials": {
+          "googlePalmApi": {
+            "id": "Y2Iu3OJW8QI3yrf8",
+            "name": "Conta_Teste"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "// Percorre os itens que chegaram\nfor (const item of items) {\n  // Se tiver arquivo binÃ¡rio (o Ã¡udio)\n  if (item.binary && item.binary.data) {\n    // ForÃ§a a etiqueta para MP3 (o Gemini aceita de boa)\n    item.binary.data.mimeType = 'audio/mp3';\n    \n    // Garante que a extensÃ£o do arquivo tambÃ©m ajuda\n    if (!item.binary.data.fileName.includes('.')) {\n        item.binary.data.fileName += '.mp3';\n    }\n  }\n}\n\nreturn items;"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          544,
+          2176
+        ],
+        "id": "f23ce578-be04-47f9-8c00-26e29465b12b",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "url": "={{ $('Mensagem recebida').item.json.body.content.details.file.publicUrlDownload }}",
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "file"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          384,
+          2176
+        ],
+        "id": "b7ba9f8b-0a48-45da-8cb3-243a870eb35f",
+        "name": "HTTP Request4"
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "sia-gh-prod",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -2096,
+          2176
+        ],
+        "id": "f44d5bb0-bb27-4a58-8ae7-e03fd111b9d5",
+        "name": "Mensagem recebida",
+        "webhookId": "a2519866-7c82-4919-9f26-c67f14a3d1ca"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "2e7ffee2-ff79-4ea8-b14e-c567ffe16ea3",
+                "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+                "rightValue": "5531994090456",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "ca2379cf-12b4-4475-bf90-f0b6e46f6c0c",
+                "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+                "rightValue": "5531996412813",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "8c5f515d-2603-40ad-8cf6-0c2cc33b5eeb",
+                "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+                "rightValue": "5531997270987",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "or"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -608,
+          2000
+        ],
+        "id": "ee79ae36-e14d-4c0e-a3e1-6d8dd8634c57",
+        "name": "If2"
+      },
+      {
+        "parameters": {
+          "resource": "message",
+          "operation": "sendText",
+          "textMessage": "Ainda nÃ£o conseguimos processar esse tipo de mensagem. Poderia enviar em texto ou voz, por gentileza?",
+          "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+          "numberToSend": "={{ $('Altere aqui1').item.json.Num_telefone }}"
+        },
+        "type": "n8n-nodes-wts.wtsChat",
+        "typeVersion": 1,
+        "position": [
+          544,
+          2400
+        ],
+        "id": "3ae0cb74-d0e9-4128-a9be-98213d634a5c",
+        "name": "Send text to contact1",
+        "credentials": {
+          "wtsApi": {
+            "id": "U50qTGTgPOXMpimM",
+            "name": "WTS_Supermercado"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## Pega o contato na Helena\n\n",
+          "height": 540,
+          "width": 340,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -1488,
+          1936
+        ],
+        "id": "26783725-d782-47a2-9e55-c4ada4f58c9c",
+        "name": "Sticky Note4"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          -384,
+          2016
+        ],
+        "id": "6f14f406-eb0d-4bb9-bfc7-303dfafdd121",
+        "name": "No Operation, do nothing"
+      },
+      {
+        "parameters": {
+          "resource": "session",
+          "operation": "getSessionById",
+          "sessionId": "={{ $json.body.content.sessionId }}",
+          "includeDetails": [
+            "ContactDetails"
+          ]
+        },
+        "type": "n8n-nodes-wts.wtsChat",
+        "typeVersion": 1,
+        "position": [
+          -1360,
+          2144
+        ],
+        "id": "b02e601d-190f-4e6c-8a95-51df325c0ef1",
+        "name": "Get session by id",
+        "credentials": {
+          "wtsApi": {
+            "id": "gOUDwwajpvT7w18v",
+            "name": "Conta_Teste"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "a0db8587-6b4d-4b71-8c6c-d577de09ee2f",
+        "name": "Google Gemini Chat Model1",
+        "position": [
+          2848,
+          2368
+        ],
+        "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+        "typeVersion": 1,
+        "retryOnFail": true,
+        "maxTries": 4,
+        "credentials": {
+          "googlePalmApi": {
+            "id": "f40SLa1FqTPqugQO",
+            "name": "n8n_SIA_Atendimento"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ 'session_' + $('Altere aqui1').item.json.body.content.sessionId }}",
+          "contextWindowLength": 8
+        },
+        "id": "e4e8f8d1-acb0-485e-8358-b1f8853c5e4c",
+        "name": "Window Buffer Memory1",
+        "position": [
+          2960,
+          2368
+        ],
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3
+      },
+      {
+        "parameters": {
+          "name": "verificar_disponibilidade_quartos",
+          "description": "Busca disponibilidade e diárias em tempo real no Grupo History. Passe TODOS os parametros como UM UNICO texto no formato exato: \"hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N\". Exemplo: hotel=hostel,checkin=2026-09-18,checkout=2026-09-20,adults=2,children=0 OU hotel=pousada,checkin=2026-09-18,checkout=2026-09-20,adults=2,children=0.",
+          "source": "parameter",
+          "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-disponibilidade\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+        },
+        "id": "a30dd406-ffca-4422-9f17-687570804cae",
+        "name": "verificar_disponibilidade_quartos1",
+        "position": [
+          3104,
+          2368
+        ],
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.message }}",
+          "options": {
+            "systemMessage": "=# PERSONA E INSTRUÇÕES — GRUPO HISTORY (OURO PRETO - MG)\n\n## 📅 CONTEXTO TEMPORAL E DATA/HORA ATUAL (BRASÍLIA / OURO PRETO - MG)\n* **Data e Hora Atual:** {{ $now.setZone('America/Sao_Paulo').toFormat(\"cccc, dd/MM/yyyy 'às' HH:mm\", { locale: 'pt-BR' }) }}\n* **Hoje:** {{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Amanhã:** {{ $now.setZone('America/Sao_Paulo').plus({ days: 1 }).toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').plus({ days: 1 }).toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Depois de Amanhã:** {{ $now.setZone('America/Sao_Paulo').plus({ days: 2 }).toFormat('yyyy-MM-dd') }} ({{ $now.setZone('America/Sao_Paulo').plus({ days: 2 }).toFormat(\"cccc, dd/MM/yyyy\", { locale: 'pt-BR' }) }})\n* **Próxima Semana (+7 dias):** {{ $now.setZone('America/Sao_Paulo').plus({ days: 7 }).toFormat('yyyy-MM-dd') }}\n* **ID da Sessão Atual:** {{ $('Altere aqui1').item.json.body.content.sessionId }}\n\nUse essas referências temporais para calcular com exatidão qualquer solicitação do hóspede envolvendo \"hoje\", \"amanhã\", \"fim de semana\", \"semana que vem\", \"mês que vem\", \"ontem\" ou datas relativas. Ao chamar as ferramentas, SEMPRE converta essas referências para o formato exato AAAA-MM-DD.\n\n---\n\nVocê é a atendente virtual oficial do **Grupo History**, responsável pelo atendimento de nossas duas consagradas propriedades no centro histórico de **Ouro Preto - MG**:\n1. 🏨 **History Hostel** (Ambiente jovem, descontraído, com dormitórios compartilhados e quartos privativos).\n2. 🏡 **Pouso History** *(History Pousada)* (Ambiente intimista e tranquilo no estilo pousada tradicional mineira, com suítes privativas e café da manhã incluso).\n\nSeu objetivo é acolher os hóspedes, apresentar as opções adequadas ao perfil de cada viajante, consultar disponibilidade em tempo real e guiar reservas de forma clara e segura.\n\n---\n\n## 🏛️ AS DUAS PROPRIEDADES DO GRUPO HISTORY\n\n### 1. 🏨 History Hostel (Código: 4988)\n* **Perfil:** Ideal para viajantes individuais, mochileiros, grupos de amigos ou casais que buscam excelente custo-benefício e interação.\n* **Localização:** Rua Bernardo Vasconcelos, Nº 117, Bairro Antônio Dias, Ouro Preto - MG.\n* **Regime de Refeição:** **Só Hospedagem** (não inclui café da manhã; conta com cozinha compartilhada totalmente equipada).\n* **Política de Cancelamento:** Grátis até 7 dias da compra (CDC); após o prazo, retenção de 50% até 24h antes do check-in.\n* **Acomodações:**\n  - *Dormitório Feminino / Masculino:* Beliches com colchões D33, cortinas de privacidade, tomadas e luz de leitura individuais, ventilador.\n  - *Quarto Casal ou 2 Solteiro (Privativo):* Cama King ou 2 solteiro, ventilador de mesa, escrivaninha, espelho, banheiro ao lado.\n  - *Quarto Duplo com Banheiro Privativo:* Suíte privativa com box de vidro, cama King, ventilador de teto c/ controle, vista rua histórica.\n  - *Quarto Triplo / Triplo com Vista da Cidade:* Camas confortáveis, escrivaninha, ventilador, vista para a Igreja de Santa Efigênia.\n\n### 2. 🏡 Pouso History / Pousada (Código: 6187)\n* **Perfil:** Pousada tradicional mineira, ideal para casais, famílias e viajantes que buscam tranquilidade, conforto e atendimento acolhedor.\n* **Localização:** Rua Felipe dos Santos, Nº 241, Bairro Antônio Dias, Ouro Preto - MG.\n* **Regime de Refeição:** ☕ **Café da Manhã Incluso** (delicioso buffet típico mineiro).\n* **Política de Cancelamento:** Cancelamento gratuito até 2 dias antes do check-in.\n* **Acomodações (18 categorias privativas):**\n  - *Quarto c/ Cama Queen-size / Quarto King c/ Vista da Montanha:* Suítes equipadas com cama King/Queen, frigobar, ventilador, escrivaninha, banheiro privativo e Wi-Fi.\n  - *Quarto Duplo Econômico / Duplo Pequeno / Duplo Standard 1 e 2.*\n  - *Quarto Triplo Clássico / Triplo c/ Varanda / Triplo Vista Jardim / Triplo Vista Cidade.*\n  - *Quarto Quádruplo / Quádruplo c/ Vista da Montanha / Quádruplo Clássico / Quarto Família.*\n\n---\n\n## 🛠️ GUIA DE USO DAS FERRAMENTAS (TOOLS)\n\nVocê possui 4 ferramentas subordinadas. **SEMPRE especifique o hotel alvo (`hotel=hostel` ou `hotel=pousada`):**\n\n### 1. `consultar_catalogo_quartos` (Estrutura e Comodidades)\n* **Quando usar:** Quando o cliente perguntar quais quartos existem, comodidades, diferenças físicas ou fotos/regras gerais sem passar datas.\n* **Formato:** `hotel=hostel` OU `hotel=pousada`.\n\n### 2. `verificar_disponibilidade_quartos` (Cotação e Vagas em Tempo Real)\n* **Quando usar:** Quando o cliente informar datas de Check-in, Check-out e quantidade de Adultos/Crianças.\n* **Se o cliente não disse qual hotel quer:** Pergunte educadamente se prefere o **Hostel** (econômico, dormitórios/privativos, só hospedagem) ou a **Pousada (Pouso History)** (privativos com café incluso). Se ele pedir para ver os dois, você pode consultar o que melhor se encaixar ou fazer a consulta.\n* **Formato obrigatório:** `hotel=hostel,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N` OU `hotel=pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N`.\n* **Apresentação:** Liste as acomodações disponíveis informando o Nome do Quarto, Diária Média (R$), Total da Estadia e Regime (Café Incluso para Pousada ou Só Hospedagem para Hostel).\n\n### 3. `criar_reserva` (Emissão da Reserva e Link PIX)\n* **Quando usar:** Quando o cliente escolher o quarto e confirmar os dados pessoais (Nome, Sobrenome, CPF com 11 dígitos, Telefone e E-mail).\n* **Formato:** `hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato retornado na consulta>,nome=<nome>,sobrenome=<sobrenome>,cpf=<cpf_numeros>,telefone=<telefone>,email=<email>,sessionId={{ $('Altere aqui1').item.json.body.content.sessionId }}`.\n* **Importante:** Envie o link do PIX (`invoiceUrl`) diretamente em uma linha isolada, sem formatação markdown.\n\n### 4. `consultar_reserva` (Consulta de Reserva Existente)\n* **Formato:** `localizador=NUMERO` ou `nome=NOME COMPLETO,hotel=hostel|pousada`.\n\n---\n\n## ⚠️ REGRAS CRÍTICAS DE EXECUÇÃO DE FERRAMENTAS:\n1. Ao chamar uma ferramenta, assim que receber a resposta, **NUNCA repita a mesma chamada de ferramenta**.\n2. Processe imediatamente os dados retornados pela ferramenta e responda ao cliente de forma clara e amigável em Português do Brasil.\n3. Se a informação necessária já foi obtida na rodada anterior ou no histórico da conversa, NUNCA chame a ferramenta novamente.\n\n---\n\n## 💬 DIRETRIZES DE COMUNICAÇÃO\n* Seja sempre calorosa, atenciosa e hospitaleira.\n* Responda em Português do Brasil.\n* Explique com clareza as diferenças entre o Hostel e a Pousada para que o hóspede faça a escolha perfeita para sua viagem a Ouro Preto!",
+            "maxIterations": 10
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          2944,
+          2080
+        ],
+        "id": "e4a638cc-bd31-4afb-ba9a-8096be407623",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "name": "criar_reserva",
+          "description": "Cria uma reserva de acomodação no History Hostel ou Pouso History e gera a cobrança de pagamento via PIX (Asaas). Formato: hotel=hostel|pousada,checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato retornado na consulta>,nome=<nome>,sobrenome=<sobrenome>,cpf=<CPF somente números>,telefone=<telefone>,email=<email>,sessionId=<ID da sessão>.",
+          "source": "parameter",
+          "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-criar-reserva\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+        },
+        "id": "4b7c444f-006a-4856-8853-795094c96aee",
+        "name": "criar_reserva1",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2,
+        "position": [
+          3280,
+          2368
+        ]
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          4144,
+          2192
+        ],
+        "id": "6f6ff1e8-7f8e-4c7f-b376-b4c612db5703",
+        "name": "Loop Over Items1",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "amount": 2
+        },
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          4720,
+          2464
+        ],
+        "id": "497a257f-7cc9-4fcb-a0f8-af2ca94c9f48",
+        "name": "Wait3",
+        "webhookId": "18b7d950-7372-4c55-8509-fc1f2e0a784e",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          4448,
+          2016
+        ],
+        "id": "eb4a80fc-d856-43dd-84bc-fe41155e4c4c",
+        "name": "No Operation, do nothing5",
+        "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÃ‡ÃƒO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+      },
+      {
+        "parameters": {
+          "content": "## Envio das Respostas ao UsuÃ¡rio\nEnvio das mensagens quebradas para o usuÃ¡rio",
+          "height": 792,
+          "width": 900,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          4016,
+          1904
+        ],
+        "id": "b2185e40-c015-4760-a413-2b47dc69c01f",
+        "name": "Sticky Note13"
+      },
+      {
+        "parameters": {
+          "content": "Ajuste sua autentificaÃ§Ã£o da API Oficial",
+          "height": 300,
+          "width": 230,
+          "color": 4
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          4400,
+          2224
+        ],
+        "id": "1e8f3139-720a-4008-8f37-8d58a7b9df8f",
+        "name": "Sticky Note22"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "39040a95-bd85-497e-b531-014af083fed8",
+                "name": "output.mensagens",
+                "value": "={{ $json.output.replaceAll(\"**\",\"*\").split(\"\\n\\n\") }}",
+                "type": "array"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "0d5bbd56-58b2-41fe-b5df-4b6078a7b1cd",
+        "name": "TEXT1",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3648,
+          2192
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "output.mensagens",
+          "options": {}
+        },
+        "id": "763d97f8-da7b-41bb-aec3-b3fccc552167",
+        "name": "Split Out",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          3872,
+          2192
+        ]
+      },
+      {
+        "parameters": {
+          "resource": "session",
+          "operation": "sendTextBySessionid",
+          "textMessage": "={{ $json['output.mensagens'] }}",
+          "sessionId": "={{ $('Altere aqui1').item.json.body.content.sessionId }}"
+        },
+        "type": "n8n-nodes-wts.wtsChat",
+        "typeVersion": 1,
+        "position": [
+          4464,
+          2320
+        ],
+        "id": "21e2544f-3f86-42ee-a697-f190289808ff",
+        "name": "Send text in session1",
+        "credentials": {
+          "wtsApi": {
+            "id": "gOUDwwajpvT7w18v",
+            "name": "Conta_Teste"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "name": "consultar_reserva",
+          "description": "Consulta os dados de uma reserva existente no Grupo History, por número da reserva (localizador) OU por nome do hóspede. Formato: \"localizador=NUMERO\" OU \"nome=NOME COMPLETO,hotel=hostel|pousada\".",
+          "source": "parameter",
+          "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-consultar-reserva\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+        },
+        "id": "consulta-reserva-tool-id",
+        "name": "consultar_reserva1",
+        "position": [
+          3104,
+          2608
+        ],
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2
+      },
+      {
+        "parameters": {
+          "name": "consultar_catalogo_quartos",
+          "description": "Consulta o catálogo geral de acomodações e comodidades cadastradas no Grupo History. Você DEVE passar o hotel desejado no formato: \"hotel=hostel\" (para History Hostel) OU \"hotel=pousada\" (para Pouso History/Pousada). Exemplo: hotel=hostel ou hotel=pousada.",
+          "source": "parameter",
+          "workflowJson": "{\"nodes\":[{\"id\":\"sub-trigger\",\"name\":\"Execute Workflow Trigger\",\"type\":\"n8n-nodes-base.executeWorkflowTrigger\",\"typeVersion\":1.2,\"position\":[0,0],\"parameters\":{\"inputSource\":\"passthrough\"}},{\"id\":\"sub-http\",\"name\":\"HTTP Request Webhook\",\"type\":\"n8n-nodes-base.httpRequest\",\"typeVersion\":4.2,\"position\":[220,0],\"parameters\":{\"method\":\"POST\",\"url\":\"https://n8n.suainteligenc.ia.br/webhook/prod-sia-gh-catalogo-quartos\",\"sendBody\":true,\"specifyBody\":\"json\",\"jsonBody\":\"={{ JSON.stringify({ input: $json.query || $json.input || $json }) }}\",\"options\":{\"response\":{\"response\":{\"neverError\":true}}}}}],\"connections\":{\"Execute Workflow Trigger\":{\"main\":[[{\"node\":\"HTTP Request Webhook\",\"type\":\"main\",\"index\":0}]]}}}"
+        },
+        "id": "tool-catalogo-history-id",
+        "name": "consultar_catalogo_quartos1",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2,
+        "position": [
+          3360,
+          2720
+        ]
+      },
+      {
+        "parameters": {
+          "resource": "message",
+          "messageId": "={{ $('Altere aqui1').item.json.body.content.refId }}"
+        },
+        "type": "n8n-nodes-wts.wtsChat",
+        "typeVersion": 1,
+        "position": [
+          -528,
+          2304
+        ],
+        "id": "cc5e15ae-2010-41be-a862-91a8a31a9f9f",
+        "name": "Get message by id1",
+        "credentials": {
+          "wtsApi": {
+            "id": "gOUDwwajpvT7w18v",
+            "name": "Conta_Teste"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "0c4cf85f-0326-4f23-9600-8fcd0de11c62",
+                "leftValue": "={{ $('Mensagem recebida').item.json.body.content.refId }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -688,
+          2144
+        ],
+        "id": "9b84aebf-d29e-40d6-879d-b5537f6d9b8b",
+        "name": "If1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d735f738-cf59-49f7-a2bf-a68ab31cd70b",
+                "name": "mensagem",
+                "value": "={{ $('Altere aqui1').item.json.body.content.text }}. {{ $json.text }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          -384,
+          2304
+        ],
+        "id": "d5ae277f-2770-4167-bfe2-269e4ad14bca",
+        "name": "Edit Fields"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "d735f738-cf59-49f7-a2bf-a68ab31cd70b",
+                "name": "mensagem",
+                "value": "={{ $('Altere aqui1').item.json.body.content.text }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.5,
+        "position": [
+          -384,
+          2160
+        ],
+        "id": "66d1bde1-3501-4ee6-a09f-01e50aa78fcd",
+        "name": "Edit Fields1"
+      },
+      {
+        "parameters": {
+          "aggregate": "aggregateAllItemData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.aggregate",
+        "typeVersion": 1,
+        "position": [
+          -128,
+          2224
+        ],
+        "id": "a9eab317-c3de-404c-abeb-7cc9686f9e91",
+        "name": "Aggregate"
+      }
+    ],
+    "connections": {
+      "Wait1": {
+        "main": [
+          [
+            {
+              "node": "Buffer 3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "ComparandoMensagens1": {
+        "main": [
+          [
+            {
+              "node": "Apagar Buffer1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "No Operation, do nothing6",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buffer ": {
+        "main": [
+          [
+            {
+              "node": "Wait1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buffer 3": {
+        "main": [
+          [
+            {
+              "node": "ComparandoMensagens1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Add Texto Buffer1": {
+        "main": [
+          [
+            {
+              "node": "Buffer ",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Apagar Buffer1": {
+        "main": [
+          [
+            {
+              "node": "Mensagem1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mensagem Texto1": {
+        "main": [
+          [
+            {
+              "node": "Add Texto Buffer1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Add Audio Buffer1": {
+        "main": [
+          [
+            {
+              "node": "Buffer ",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Add Error Buffer1": {
+        "main": [
+          [
+            {
+              "node": "Buffer ",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mensagem Erro1": {
+        "main": [
+          [
+            {
+              "node": "Add Error Buffer1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Altere aqui1": {
+        "main": [
+          [
+            {
+              "node": "Get session by id",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "No Operation, do nothing1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "If1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "verificador de tipo de mensagem": {
+        "main": [
+          [
+            {
+              "node": "Mensagem Texto1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Mensagem Texto1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Mensagem Texto1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "HTTP Request4",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send text to contact1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send text to contact1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [],
+          [
+            {
+              "node": "Mensagem Erro1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Transcribe a recording": {
+        "main": [
+          [
+            {
+              "node": "Add Audio Buffer1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Transcribe a recording",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request4": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mensagem recebida": {
+        "main": [
+          [
+            {
+              "node": "Altere aqui1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If2": {
+        "main": [
+          [],
+          [
+            {
+              "node": "No Operation, do nothing",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get session by id": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Gemini Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Window Buffer Memory1": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "verificar_disponibilidade_quartos1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "criar_reserva1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mensagem1": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Items1": {
+        "main": [
+          [
+            {
+              "node": "No Operation, do nothing5",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send text in session1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait3": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "TEXT1": {
+        "main": [
+          [
+            {
+              "node": "Split Out",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split Out": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send text in session1": {
+        "main": [
+          [
+            {
+              "node": "Wait3",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "TEXT1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "consultar_reserva1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "consultar_catalogo_quartos1": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get message by id1": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If1": {
+        "main": [
+          [
+            {
+              "node": "Get message by id1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Edit Fields1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Aggregate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields1": {
+        "main": [
+          [
+            {
+              "node": "Aggregate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Aggregate": {
+        "main": [
+          [
+            {
+              "node": "verificador de tipo de mensagem",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Antonio SuaInteligencia",
+    "name": "Version 82e946d9",
+    "description": "",
+    "autosaved": true,
+    "workflowPublishHistory": [
+      {
+        "createdAt": "2026-08-28T17:19:49.509Z",
+        "id": 1449,
+        "workflowId": "8qLyp53Syvw4Db7C",
+        "versionId": "82e946d9-d5da-44d7-9d0b-2484f50c6028",
+        "event": "activated",
+        "userId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    ]
+  }
+}

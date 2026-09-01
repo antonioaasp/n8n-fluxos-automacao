@@ -1,0 +1,759 @@
+{
+  "updatedAt": "2026-08-19T21:24:57.524Z",
+  "createdAt": "2026-08-19T21:24:53.703Z",
+  "id": "ZWloFhRwgRDFSZ7n",
+  "name": "[Tool Webhook] Hotel Teste - Criar Reserva",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "webhook-criar",
+      "name": "Webhook_Trigger",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "hotel-teste-criar-reserva",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "hotel-teste-criar-reserva"
+    },
+    {
+      "id": "res-parse",
+      "name": "Parse_Reserva",
+      "parameters": {
+        "jsCode": "// Extrai body se vier via Webhook HTTP\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\n// ===== Parse Reserva =====\n// Recebe a string unica do agente (via passthrough: query/input) e extrai todos os campos.\nlet input = { ...$json };\n\nfunction erroDeNegocio(mensagem) {\n    return [{ json: { _erro: true, mensagem } }];\n}\n\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (typeof input.input === 'string') {\n            const parsed = {};\n            const pairs = str.split(',');\n            pairs.forEach(pair => {\n                const delimiter = pair.includes('=') ? '=' : ':';\n                const parts = pair.split(delimiter);\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}]+/g, '').trim();\n                    const value = parts.slice(1).join(delimiter).replace(/['\"{}]+/g, '').trim();\n                    parsed[key] = value;\n                }\n            });\n            input = { ...input, ...parsed };\n        }\n    }\n}\n\n// ----- Normalizador de datas (mesmo da disponibilidade) -----\nfunction _pad(n){ return String(n).padStart(2,'0'); }\nfunction _buildISO(y, mo, d){\n    y = parseInt(y,10); mo = parseInt(mo,10); d = parseInt(d,10);\n    if (!y || !mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return null;\n    if (y < 100) y += 2000;\n    const dt = new Date(Date.UTC(y, mo-1, d));\n    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== d) return null;\n    return `${y}-${_pad(mo)}-${_pad(d)}`;\n}\nconst _PT_MESES = { janeiro:1, fevereiro:2, 'março':3, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12, jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10, nov:11, dez:12 };\nfunction _normalizeDate(raw){\n    if (raw === null || raw === undefined) return null;\n    let s = String(raw).trim().toLowerCase();\n    if (!s) return null;\n    const _hoje = new Date();\n    const _anoAtual = _hoje.getFullYear();\n    const _mesAtual = _hoje.getMonth() + 1;\n    let m = s.match(/^(\\d{4})[-\\/\\.](\\d{1,2})[-\\/\\.](\\d{1,2})$/);\n    if (m) return _buildISO(m[1], m[2], m[3]);\n    m = s.match(/^(\\d{1,2})[-\\/\\.](\\d{1,2})[-\\/\\.](\\d{2,4})$/);\n    if (m) return _buildISO(m[3], m[2], m[1]);\n    m = s.match(/^(\\d{1,2})[-\\/\\.](\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, m[2], m[1]);\n    m = s.match(/^(?:dia\\s+)?(\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, _mesAtual, m[1]);\n    m = s.match(/^(\\d{1,2})\\s*(?:de\\s+)?([a-zç]+)\\.?\\s*(?:de\\s+)?(\\d{2,4})?$/);\n    if (m && _PT_MESES[m[2]]) {\n        const y = m[3] || _anoAtual;\n        return _buildISO(y, _PT_MESES[m[2]], m[1]);\n    }\n    const dt = new Date(raw);\n    if (!isNaN(dt.getTime())) return _buildISO(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());\n    return null;\n}\n\nconst rawCheckin = input.checkin;\nconst rawCheckout = input.checkout;\nif (!rawCheckin || !rawCheckout) {\n    return erroDeNegocio(\"Para reservar preciso das datas de check-in e check-out.\");\n}\nconst checkin = _normalizeDate(rawCheckin);\nlet checkout = _normalizeDate(rawCheckout);\nif (!checkin) {\n    return erroDeNegocio(`Não consegui entender a data de check-in informada (\"${rawCheckin}\"). Informe no formato dia/mês/ano, por exemplo 01/07/2026.`);\n}\nif (!checkout) {\n    return erroDeNegocio(`Não consegui entender a data de check-out informada (\"${rawCheckout}\"). Informe no formato dia/mês/ano, por exemplo 03/07/2026.`);\n}\n\nconst checkinDate = new Date(checkin + 'T00:00:00Z');\nlet checkoutDate = new Date(checkout + 'T00:00:00Z');\n\n// Bloqueia checkin no passado. Compara so a data (sem hora) em UTC, entao reservar\n// para \"hoje\" ainda e permitido - so datas anteriores ao dia atual sao rejeitadas.\nconst _hojeISO = new Date().toISOString().slice(0, 10);\nconst _hojeDate = new Date(_hojeISO + 'T00:00:00Z');\nif (checkinDate < _hojeDate) {\n    return erroDeNegocio(`A data de check-in (${checkin}) já passou. Por favor, informe uma data futura para a reserva.`);\n}\n\nconst _DIAS = (checkoutDate - checkinDate) / 86400000;\nif (_DIAS > 60 && checkoutDate.getUTCFullYear() > checkinDate.getUTCFullYear()) {\n    const _mo = String(checkoutDate.getUTCMonth() + 1).padStart(2, '0');\n    const _d = String(checkoutDate.getUTCDate()).padStart(2, '0');\n    let _ano = checkinDate.getUTCFullYear();\n    let _novo = `${_ano}-${_mo}-${_d}`;\n    let _novaData = new Date(_novo + 'T00:00:00Z');\n    if (_novaData <= checkinDate) { _ano += 1; _novo = `${_ano}-${_mo}-${_d}`; _novaData = new Date(_novo + 'T00:00:00Z'); }\n    checkout = _novo; checkoutDate = _novaData;\n}\nif (checkoutDate <= checkinDate) {\n    return erroDeNegocio(`A data de check-out (${checkout}) deve ser posterior à data de check-in (${checkin}).`);\n}\n\nconst adults = parseInt(input.adults || 2, 10);\nconst children = parseInt(input.children || 0, 10);\n\n// ----- Dados do hospede (obrigatorios) -----\nconst nome = (input.nome || input.firstname || input.first_name || input.givenname || '').toString().trim();\nconst sobrenome = (input.sobrenome || input.lastname || input.last_name || input.surname || '').toString().trim();\nconst telefone = (input.telefone || input.phone || input.fone || input.celular || '').toString().trim();\nconst email = (input.email || input.mail || input['e-mail'] || '').toString().trim();\nconst room = (input.room || input.quarto || input.roomname || input.acomodacao || '').toString().trim();\nconst roomId = (input.roomid || input.room_id || '').toString().trim();\nconst cpf = (input.cpf || input.cpfcnpj || input.documento || '').toString().replace(/\\D/g, '').trim();\n\nconst faltando = [];\nif (!nome) faltando.push('nome');\nif (!sobrenome) faltando.push('sobrenome');\nif (!telefone) faltando.push('telefone');\nif (!email) faltando.push('e-mail');\nif (!cpf) faltando.push('CPF');\nif (faltando.length) {\n    return erroDeNegocio(`Para concluir a reserva preciso de: ${faltando.join(', ')}. Por favor, informe esses dados.`);\n}\nif (!room && !roomId) {\n    return erroDeNegocio('Preciso saber qual quarto você deseja reservar. Informe o nome do quarto escolhido na consulta.');\n}\n// So aceita caracteres ASCII validos em e-mail (letras sem acento, digitos, . _ % + -).\n// Emails com acentos (ex: \"joão@teste.com\") passam num regex frouxo mas sao rejeitados\n// pelo Asaas na hora de criar o cliente - validar aqui da um feedback mais rapido e claro.\nconst emailOk = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$/.test(email);\nif (!emailOk) {\n    const temAcentoOuEspecial = /[^\\x00-\\x7F]/.test(email);\n    const motivo = temAcentoOuEspecial\n        ? 'ele não pode conter acentos ou caracteres especiais'\n        : 'não está no formato correto (ex: nome@dominio.com)';\n    return erroDeNegocio(`O e-mail informado (\"${email}\") não é válido: ${motivo}. Pode confirmar o e-mail correto?`);\n}\nif (cpf.length !== 11) {\n    return erroDeNegocio(`O CPF informado (\"${cpf}\") não parece válido. Deve ter 11 dígitos. Pode confirmar?`);\n}\n\nlet childXml = '';\nif (children > 0) {\n    childXml = `<GuestCount AgeQualifyingCode=\"8\" Count=\"${children}\" Age=\"10\"/>`;\n}\n\n// XML de disponibilidade (re-consulta) - identico ao fluxo que funciona\nconst xmlAvail = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelAvailRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Test\" Version=\"1\">\n    <AvailRequestSegments>\n        <AvailRequestSegment>\n            <HotelSearchCriteria AvailableOnlyIndicator=\"true\">\n                <Criterion>\n                    <HotelRef HotelCode=\"7382\"/>\n                </Criterion>\n            </HotelSearchCriteria>\n            <RoomStayCandidates>\n                <RoomStayCandidate EffectiveDate=\"${checkin}\" ExpireDate=\"${checkout}\">\n                    <GuestCounts>\n                        <GuestCount AgeQualifyingCode=\"10\" Count=\"${adults}\"/>\n                        ${childXml}\n                    </GuestCounts>\n                </RoomStayCandidate>\n            </RoomStayCandidates>\n        </AvailRequestSegment>\n    </AvailRequestSegments>\n</OTA_HotelAvailRQ>`;\n\nreturn [{ json: { xmlRequest: xmlAvail, checkin, checkout, adults, children, nome, sobrenome, cpf, telefone, email, room, roomId } }];\n"
+      },
+      "position": [
+        200,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QHqLMz3cP9dnsevF",
+          "name": "FOCO_api"
+        }
+      },
+      "id": "res-http-avail",
+      "name": "HTTP_Disponibilidade",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://homologacao-services-hotels.soufoco.com/v1/avaiability/ota/OTA_HotelAvailRQ"
+      },
+      "position": [
+        420,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "id": "res-xml-avail",
+      "name": "XML_Disponibilidade",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        640,
+        0
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "res-montar",
+      "name": "Montar_Reserva",
+      "parameters": {
+        "jsCode": "// ===== Montar Reserva =====\n// Le os dados do hospede de \"Parse Reserva\" e a resposta da disponibilidade ($json).\nconst cfg = $('Parse_Reserva').first().json;\n\nfunction erroDeNegocio(mensagem) {\n    return [{ json: { _erro: true, mensagem } }];\n}\n\nconst data = $json.OTA_HotelAvailRS;\nif (!data || data.Errors) {\n    const errMsg = data && data.Errors && data.Errors.Error ? (data.Errors.Error.Text || data.Errors.Error['#text'] || JSON.stringify(data.Errors.Error)) : 'erro desconhecido';\n    return erroDeNegocio(`Não consegui confirmar a disponibilidade para reservar: ${errMsg}`);\n}\nconst roomStays = data.RoomStays && data.RoomStays.RoomStay;\nif (!roomStays) {\n    return erroDeNegocio('Esse quarto não está mais disponível para as datas escolhidas. Quer tentar outras datas?');\n}\nconst stays = Array.isArray(roomStays) ? roomStays : [roomStays];\n\n// Extrai dados de cada stay (mesma logica do Format Result da disponibilidade)\nfunction stayInfo(stay){\n    const roomNode = (stay.RoomTypes && stay.RoomTypes.RoomType && stay.RoomTypes.RoomType.TPA_Extensions && stay.RoomTypes.RoomType.TPA_Extensions.Room) || {};\n    const rr = stay.RoomRates && stay.RoomRates.RoomRate;\n    const name = roomNode.Name || 'Quarto';\n    const rid = (roomNode.ID || (rr && rr.RoomID) || '').toString();\n    const ratePlanId = (rr && rr.RatePlanID || '').toString();\n    let rates = rr && rr.Rates && rr.Rates.Rate;\n    rates = Array.isArray(rates) ? rates : (rates ? [rates] : []);\n    return { name, rid, ratePlanId, rates };\n}\n\nconst infos = stays.map(stayInfo).filter(i => i.rid && i.ratePlanId && i.rates.length);\nif (!infos.length) {\n    return erroDeNegocio('Não encontrei tarifas válidas para reservar nessas datas.');\n}\n\n// Localiza o quarto escolhido: por RoomID, senao por nome (contains, case-insensitive)\nfunction norm(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(); }\nlet chosen = null;\nif (cfg.roomId) {\n    chosen = infos.find(i => i.rid === cfg.roomId.toString());\n}\nif (!chosen && cfg.room) {\n    const want = norm(cfg.room);\n    chosen = infos.find(i => norm(i.name) === want)\n          || infos.find(i => norm(i.name).includes(want) || want.includes(norm(i.name)));\n}\nif (!chosen) {\n    const lista = infos.map(i => `• ${i.name}`).join('\\n');\n    return erroDeNegocio(`Não identifiquei o quarto \"${cfg.room || cfg.roomId}\" entre os disponíveis. Opções para essas datas:\\n${lista}\\nQual deles você prefere?`);\n}\n\n// Filtra as diarias para o periodo solicitado [checkin, checkout)\n// (garante que total e numero de diarias batem com o que o cliente pediu)\nlet usableRates = chosen.rates.filter(r => r.EffectiveDate >= cfg.checkin && r.EffectiveDate < cfg.checkout);\nif (!usableRates.length) usableRates = chosen.rates; // fallback: usa o que veio\n\n// Monta as diarias (um <Rate> por dia) e soma o total.\n// Regra de matching da FOCO (validada empiricamente): o preco a enviar e o valor CHEIO\n// antes do desconto promocional = AmountAfterTax + Discount.Amount. A API aplica o desconto.\nfunction _dayPrice(r){\n    const after = parseFloat((r.Total && r.Total.AmountAfterTax) || 0);\n    const disc = (r.Discount && r.Discount.Amount) ? parseFloat(r.Discount.Amount) : 0;\n    return after + disc;\n}\nlet ratesXml = '';\nlet total = 0;          // total ENVIADO a FOCO (valor cheio, antes do desconto promocional)\nlet totalCliente = 0;   // total que o CLIENTE paga (AmountAfterTax, com desconto aplicado)\nusableRates.forEach(r => {\n    const eff = r.EffectiveDate;\n    const exp = r.ExpireDate;\n    const amt = _dayPrice(r);\n    total += amt;\n    totalCliente += parseFloat((r.Total && r.Total.AmountAfterTax) || 0);\n    ratesXml += `\n                                <Rate EffectiveDate=\"${eff}\" ExpireDate=\"${exp}\">\n                                    <Total AmountAfterTax=\"${amt.toFixed(2)}\" CurrencyCode=\"BRL\" AdditionalFeesExcludedIndicator=\"false\"/>\n                                </Rate>`;\n});\nconst totalStr = total.toFixed(2);\nconst totalClienteStr = totalCliente.toFixed(2);\n\n// GuestCounts\nlet guestCountsXml = `<GuestCount AgeQualifyingCode=\"10\" Count=\"${cfg.adults}\"/>`;\nif (cfg.children > 0) {\n    guestCountsXml += `\\n                        <GuestCount AgeQualifyingCode=\"8\" Count=\"${cfg.children}\" Age=\"10\"/>`;\n}\n\nconst rph = '1';\nfunction esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;'); }\n\nconst xmlRes = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelResNotifRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelResNotifRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Test\" Version=\"1\">\n    <HotelReservations>\n        <HotelReservation ResStatus=\"Book\">\n            <RoomStays>\n                <RoomStay>\n                    <RoomRates>\n                        <RoomRate RoomID=\"${chosen.rid}\" RatePlanID=\"${chosen.ratePlanId}\" NumberOfUnits=\"1\">\n                            <Rates>${ratesXml}\n                            </Rates>\n                        </RoomRate>\n                    </RoomRates>\n                    <GuestCounts>\n                        ${guestCountsXml}\n                    </GuestCounts>\n                    <TimeSpan Start=\"${cfg.checkin}\" End=\"${cfg.checkout}\"/>\n                    <Total AmountAfterTax=\"${totalStr}\" CurrencyCode=\"BRL\" AdditionalFeesExcludedIndicator=\"false\"/>\n                    <ResGuestRPHs>${rph}</ResGuestRPHs>\n                </RoomStay>\n            </RoomStays>\n            <ResGuests>\n                <ResGuest ResGuestRPH=\"${rph}\">\n                    <Profiles>\n                        <ProfileInfo>\n                            <Profile>\n                                <Customer>\n                                    <PersonName>\n                                        <GivenName>${esc(cfg.nome)}</GivenName>\n                                        <Surname>${esc(cfg.sobrenome)}</Surname>\n                                    </PersonName>\n                                    <Telephone PhoneNumber=\"${esc(cfg.telefone)}\"/>\n                                    <Email>${esc(cfg.email)}</Email>\n                                </Customer>\n                            </Profile>\n                        </ProfileInfo>\n                    </Profiles>\n                </ResGuest>\n            </ResGuests>\n            <ResGlobalInfo>\n                <Guarantee>\n                    <GuaranteesAccepted>\n                        <GuaranteeAccepted GuaranteeTypeCode=\"2\"></GuaranteeAccepted>\n                    </GuaranteesAccepted>\n                </Guarantee>\n                <Total AmountAfterTax=\"${totalStr}\" CurrencyCode=\"BRL\" AdditionalFeesExcludedIndicator=\"false\"/>\n                <BasicPropertyInfo HotelCode=\"7382\"/>\n            </ResGlobalInfo>\n        </HotelReservation>\n    </HotelReservations>\n</OTA_HotelResNotifRQ>`;\n\nreturn [{ json: {\n    xmlRequest: xmlRes,\n    _meta: {\n        roomName: chosen.name, roomId: chosen.rid, ratePlanId: chosen.ratePlanId,\n        total: totalClienteStr, totalEnviado: totalStr, nights: usableRates.length,\n        nome: cfg.nome, sobrenome: cfg.sobrenome, cpf: cfg.cpf, telefone: cfg.telefone, email: cfg.email\n    }\n} }];\n"
+      },
+      "position": [
+        860,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QHqLMz3cP9dnsevF",
+          "name": "FOCO_api"
+        }
+      },
+      "id": "res-http-book",
+      "name": "HTTP_Reserva",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $('Montar_Reserva').item.json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://homologacao-services-hotels.soufoco.com/v1/booking/ota/OTA_HotelResNotifRQ"
+      },
+      "position": [
+        1080,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "id": "res-xml-book",
+      "name": "XML_Reserva",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        1300,
+        0
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "res-format",
+      "name": "Formatar_Reserva",
+      "parameters": {
+        "jsCode": "// ===== Formatar Reserva =====\n// So monta a mensagem/decide o resultado - NAO faz nenhuma chamada HTTP aqui\n// (nos Code nao suportam helpers de auth HTTP). As chamadas (atualizar externalReference,\n// cancelar cobranca em erro tardio) ficam em nos HTTP Request separados depois deste.\n\nif ($json._erro) {\n    return [{ json: { sucesso: false, mensagem: $json.mensagem } }];\n}\n\nconst meta = $('Montar_Reserva').first().json._meta || {};\nconst _cobranca = $('Criar_Cobranca_Asaas').first().json;\nconst _cliente = $('Criar_Cliente_Asaas').first().json;\nconst asaas = {\n    customerId: _cliente.id,\n    paymentId: _cobranca.id,\n    invoiceUrl: _cobranca.invoiceUrl,\n    status: _cobranca.status,\n};\nconst resp = $json.OTA_HotelResNotifRS || $json;\n\nconst sucesso = resp && (resp.Success !== undefined && resp.Success !== null);\n\nif (sucesso) {\n    let loc = '';\n    try {\n        const ids = resp.HotelReservations && resp.HotelReservations.HotelReservation\n            && resp.HotelReservations.HotelReservation.ResGlobalInfo\n            && resp.HotelReservations.HotelReservation.ResGlobalInfo.HotelReservationIDs;\n        let hid = ids && ids.HotelReservationID;\n        if (Array.isArray(hid)) hid = hid[0];\n        if (hid) {\n            loc = hid.ResID_Type || hid.ResID_Value || hid.ID || hid['@ResID_Type'] || hid['@ResID_Value'] || hid['@ID'] || '';\n        }\n    } catch (e) {}\n\n    const linhas = [];\n    linhas.push('✅ Reserva pré-confirmada com sucesso!');\n    if (meta.roomName) linhas.push(`🏨 Acomodação: ${meta.roomName}`);\n    if (meta.total) linhas.push(`💰 Valor total: R$ ${meta.total} BRL`);\n    if (loc) linhas.push(`🔖 Localizador da reserva: ${loc}`);\n    if (asaas.invoiceUrl) {\n        linhas.push(`💳 Para garantir sua reserva, finalize o pagamento via PIX em até 25 minutos:`);\n        linhas.push(asaas.invoiceUrl);\n    }\n    linhas.push('Após a confirmação do pagamento sua reserva estará garantida. Você receberá os detalhes por e-mail. Qualquer dúvida, é só chamar!');\n\n    return [{ json: {\n        sucesso: true,\n        localizador: loc,\n        paymentId: asaas.paymentId,\n        invoiceUrl: asaas.invoiceUrl,\n        mensagem: linhas.join('\\n'),\n        _precisaAtualizarRef: !!(loc && asaas.paymentId),\n        _precisaCancelarCobranca: false,\n    } }];\n}\n\nlet errMsg = 'não foi possível concluir a reserva';\nlet errCode = '';\nif (resp && resp.Errors && resp.Errors.Error) {\n    let err = resp.Errors.Error;\n    if (Array.isArray(err)) err = err[0];\n    errMsg = err.Text || err['#text'] || (typeof err === 'string' ? err : JSON.stringify(err));\n    errCode = err.Code || err['@Code'] || '';\n}\n\nreturn [{ json: {\n    sucesso: false,\n    localizador: '',\n    paymentId: asaas.paymentId,\n    mensagem: `Não consegui concluir a reserva${errCode ? ' (código ' + errCode + ')' : ''}: ${errMsg}. Você pode tentar novamente ou ajustar os dados.`,\n    _precisaAtualizarRef: false,\n    _precisaCancelarCobranca: !!asaas.paymentId,\n} }];\n"
+      },
+      "position": [
+        1520,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "asaas-criar-cliente-id",
+      "name": "Criar_Cliente_Asaas",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ { \"name\": $json._meta.nome + \" \" + $json._meta.sobrenome, \"cpfCnpj\": $json._meta.cpf, \"email\": $json._meta.email } }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://api-sandbox.asaas.com/v3/customers"
+      },
+      "position": [
+        910,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "asaas-criar-cobranca-id",
+      "name": "Criar_Cobranca_Asaas",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ {\"customer\": $json.id,\"billingType\": \"PIX\",\"value\": parseFloat($('Montar_Reserva').item.json._meta.total),\"dueDate\": $now.plus({ days: 1 }).toFormat('yyyy-MM-dd'),\"description\": \"Reserva Pousada Horizonte Selvagem - \" + $('Montar_Reserva').item.json._meta.roomName,\"externalReference\": \"hotel-\" + $now.toMillis() + \"-\" + Math.random().toString(36).slice(2,8)} }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://api-sandbox.asaas.com/v3/payments"
+      },
+      "position": [
+        1030,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "if-encontrou-quarto-id",
+      "name": "Encontrou_Quarto",
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "cond-erro",
+              "leftValue": "={{ $json._erro }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      },
+      "position": [
+        980,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "if-cliente-valido-id",
+      "name": "Cliente_Valido",
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "cond-cliente-erro",
+              "leftValue": "={{ $json._erro }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      },
+      "position": [
+        970,
+        120
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "interpretar-cliente-id",
+      "name": "Interpretar_Resultado_Cliente",
+      "parameters": {
+        "jsCode": "// ===== Interpretar Resultado Cliente Asaas =====\n// So processa o JSON que \"Criar Cliente Asaas\" (HTTP Request nativo) ja retornou -\n// nao faz nenhuma chamada HTTP aqui (Code node nao suporta helpers de auth HTTP).\nconst resp = $json;\n\n// Resposta de erro do Asaas vem com { errors: [{ code, description }] }\nif (resp.errors && Array.isArray(resp.errors) && resp.errors.length) {\n    const msg = resp.errors.map(er => er.description).filter(Boolean).join(' ') || 'Não foi possível validar seus dados para pagamento.';\n    return [{ json: {\n        _erro: true,\n        mensagem: `${msg} Por favor, confirme o CPF (ou os demais dados) e me envie novamente para eu tentar criar a reserva de novo.`,\n    } }];\n}\n\n// Sucesso: resposta do Asaas tem \"id\" (customer id)\nif (resp.id) {\n    return [{ json: resp }];\n}\n\n// Formato inesperado - trata como erro generico pra nao travar o fluxo\nreturn [{ json: {\n    _erro: true,\n    mensagem: 'Não foi possível validar seus dados para pagamento. Por favor, confirme os dados e tente novamente.',\n} }];\n"
+      },
+      "position": [
+        970,
+        60
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "if-dados-validos-id",
+      "name": "Dados_Validos",
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "cond-parse-erro",
+              "leftValue": "={{ $json._erro }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      },
+      "position": [
+        320,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "if-atualizar-ref-id",
+      "name": "Precisa_Atualizar_Ref",
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "cond-atualizar",
+              "leftValue": "={{ $json._precisaAtualizarRef }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      },
+      "position": [
+        1660,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "http-atualizar-ref-id",
+      "name": "Atualizar_ExternalReference",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ { \"externalReference\": $json.localizador } }}",
+        "method": "PUT",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=https://api-sandbox.asaas.com/v3/payments/{{ $json.paymentId }}"
+      },
+      "position": [
+        1800,
+        -60
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "if-cancelar-cobranca-id",
+      "name": "Precisa_Cancelar_Cobranca",
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "cond-cancelar",
+              "leftValue": "={{ $('Formatar_Reserva').item.json._precisaCancelarCobranca }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        }
+      },
+      "position": [
+        1940,
+        0
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "http-cancelar-cobranca-tardio-id",
+      "name": "Cancelar_Cobranca_Erro_Tardio",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "DELETE",
+        "options": {},
+        "url": "=https://api-sandbox.asaas.com/v3/payments/{{ $('Formatar_Reserva').item.json.paymentId }}"
+      },
+      "position": [
+        2080,
+        -60
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "repassar-resultado-id",
+      "name": "Repassar_Resultado",
+      "parameters": {
+        "jsCode": "// ===== Repassar Resultado =====\n// Ultimo node do fluxo. Garante que o output final pro agente seja sempre a mensagem\n// montada em \"Formatar Reserva\", independente do que os HTTP Requests condicionais\n// (atualizar externalReference / cancelar cobranca tardia) tenham retornado no meio do caminho.\nconst original = $('Formatar_Reserva').first().json;\nreturn [{ json: {\n    sucesso: original.sucesso,\n    localizador: original.localizador,\n    paymentId: original.paymentId,\n    invoiceUrl: original.invoiceUrl,\n    mensagem: original.mensagem,\n} }];\n"
+      },
+      "position": [
+        2220,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "respond-criar",
+      "name": "Respond_to_Webhook",
+      "parameters": {
+        "options": {},
+        "respondWith": "firstIncomingItem"
+      },
+      "position": [
+        3800,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "connections": {
+    "Atualizar_ExternalReference": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Precisa_Cancelar_Cobranca",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cancelar_Cobranca_Erro_Tardio": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Repassar_Resultado",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cliente_Valido": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Formatar_Reserva",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Criar_Cobranca_Asaas",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Criar_Cliente_Asaas": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Interpretar_Resultado_Cliente",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Criar_Cobranca_Asaas": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Reserva",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Dados_Validos": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Formatar_Reserva",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Disponibilidade",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Encontrou_Quarto": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Formatar_Reserva",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Criar_Cliente_Asaas",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Formatar_Reserva": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Precisa_Atualizar_Ref",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Disponibilidade": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML_Disponibilidade",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Reserva": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML_Reserva",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Interpretar_Resultado_Cliente": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cliente_Valido",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Montar_Reserva": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Encontrou_Quarto",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Parse_Reserva": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Dados_Validos",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Precisa_Atualizar_Ref": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Atualizar_ExternalReference",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Precisa_Cancelar_Cobranca",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Precisa_Cancelar_Cobranca": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Cancelar_Cobranca_Erro_Tardio",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Repassar_Resultado",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Repassar_Resultado": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond_to_Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook_Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse_Reserva",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML_Disponibilidade": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Montar_Reserva",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML_Reserva": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Formatar_Reserva",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "4c8066a7-c78e-4e29-b756-f685a406e06d",
+  "activeVersionId": "4c8066a7-c78e-4e29-b756-f685a406e06d",
+  "versionCounter": 1,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-19T21:24:53.705Z",
+      "createdAt": "2026-08-19T21:24:53.705Z",
+      "role": "workflow:owner",
+      "workflowId": "ZWloFhRwgRDFSZ7n",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": []
+}

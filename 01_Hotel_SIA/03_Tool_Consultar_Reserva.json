@@ -1,0 +1,211 @@
+{
+  "updatedAt": "2026-08-19T21:22:46.324Z",
+  "createdAt": "2026-08-19T21:22:42.617Z",
+  "id": "r4DkaGDLFG9oT9Qu",
+  "name": "[Tool Webhook] Hotel Teste - Consultar Reserva",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "webhook-cons",
+      "name": "Webhook_Trigger",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "hotel-teste-consultar-reserva",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "hotel-teste-consultar-reserva"
+    },
+    {
+      "id": "prepare-xml-cons",
+      "name": "Prepare_XML",
+      "parameters": {
+        "jsCode": "// Extrai body se vier via Webhook HTTP\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\n\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.localizador && !input.nome) {\n            const delimiter = str.includes(',') ? ',' : (str.includes('&') ? '&' : ' ');\n            const pairs = str.split(delimiter);\n            const parsed = {};\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    parsed[key] = value;\n                }\n            });\n            input = { ...input, ...parsed };\n        }\n    }\n}\n\nconst localizador = (input.localizador || '').toString().trim();\nconst nome = (input.nome || '').toString().trim();\n\nif (!localizador && !nome) {\n    throw new Error('Informe o número da reserva (localizador) ou o nome completo do hóspede para consultar.');\n}\n\nlet xml;\nif (localizador) {\n    xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_ReadRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_ReadRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Test\" Version=\"1\">\n  <UniqueID Type=\"14\" ID=\"${localizador}\"/>\n</OTA_ReadRQ>`;\n} else {\n    xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_ReadRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_ReadRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Test\" Version=\"1\">\n  <ReadRequests>\n    <HotelReadRequest HotelCode=\"7382\">\n      <SelectionCriteria SelectionType=\"All\"/>\n    </HotelReadRequest>\n  </ReadRequests>\n</OTA_ReadRQ>`;\n}\n\nreturn [{ json: { xmlRequest: xml, localizador, nome, buscaPorNome: !localizador } }];\n"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QHqLMz3cP9dnsevF",
+          "name": "FOCO_api"
+        }
+      },
+      "id": "http-cons",
+      "name": "HTTP_Request",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {},
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://homologacao-services-hotels.soufoco.com/v1/booking/ota/OTA_ReadRQ"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "id": "xml-cons",
+      "name": "XML_Parser",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "format-cons",
+      "name": "Format_Result",
+      "parameters": {
+        "jsCode": "function attr(obj, name) {\n    if (!obj) return undefined;\n    return obj[name] !== undefined ? obj[name] : obj['@' + name];\n}\n\nconst data = $json.OTA_ResRetrieveRS || $json;\nconst { localizador, nome, buscaPorNome } = $('Prepare_XML').item.json;\n\nif (!data) {\n    return [{ json: { encontrada: false, mensagem: 'Erro ao consultar reserva: resposta inesperada da FOCO.' } }];\n}\n\nif (data.Errors) {\n    let err = data.Errors.Error;\n    if (Array.isArray(err)) err = err[0];\n    const code = attr(err, 'Code') || '';\n    return [{ json: { encontrada: false, mensagem: buscaPorNome\n        ? `Não encontrei nenhuma reserva com o nome \"${nome}\".`\n        : `Não encontrei nenhuma reserva com o número ${localizador}. Confira se o número está correto.${code ? ' (código ' + code + ')' : ''}` } }];\n}\n\nlet reservas = data.ReservationsList?.HotelReservation || [];\nif (!Array.isArray(reservas)) reservas = [reservas];\nreservas = reservas.filter(Boolean);\n\nif (buscaPorNome && nome) {\n    const alvo = nome.toLowerCase().trim();\n    const partesAlvo = alvo.split(/\\s+/).filter(Boolean);\n    reservas = reservas.filter(r => {\n        let guest = r.ResGuests?.ResGuest;\n        if (!guest) return false;\n        const guestList = Array.isArray(guest) ? guest : [guest];\n        return guestList.some(g => {\n            const person = g?.Profiles?.ProfileInfo?.Profile?.Customer?.PersonName;\n            if (!person) return false;\n            const nomeCompleto = `${person.GivenName || ''} ${person.Surname || ''}`.toLowerCase().trim();\n            return partesAlvo.every(parte => nomeCompleto.includes(parte));\n        });\n    });\n}\n\nif (reservas.length === 0) {\n    return [{ json: { encontrada: false, mensagem: buscaPorNome\n        ? `Não encontrei nenhuma reserva com o nome \"${nome}\".`\n        : `Não encontrei nenhuma reserva com o número ${localizador}.` } }];\n}\n\nfunction formatarReserva(r) {\n    const id = attr(r.UniqueID, 'ID') || 'desconhecido';\n    const statusMap = { Book: 'Confirmada', Modify: 'Modificada', Cancel: 'Cancelada' };\n    const statusRaw = attr(r, 'ResStatus') || '';\n    const status = statusMap[statusRaw] || (statusRaw || 'desconhecido');\n\n    let roomStays = r.RoomStays?.RoomStay || [];\n    if (!Array.isArray(roomStays)) roomStays = [roomStays];\n    roomStays = roomStays.filter(Boolean);\n\n    const quartos = roomStays.map(rs => {\n        const nomeQuarto = attr(rs.RoomTypes?.RoomType?.RoomDescription, 'Name') || 'quarto';\n        const start = attr(rs.TimeSpan, 'Start') || '?';\n        const end = attr(rs.TimeSpan, 'End') || '?';\n        const total = attr(rs.Total, 'AmountAfterTax');\n        return { nomeQuarto, checkin: start, checkout: end, total };\n    });\n\n    let hospedes = r.ResGuests?.ResGuest || [];\n    if (!Array.isArray(hospedes)) hospedes = [hospedes];\n    hospedes = hospedes.filter(Boolean);\n    const nomesHospedes = hospedes.map(g => {\n        const person = g?.Profiles?.ProfileInfo?.Profile?.Customer?.PersonName;\n        if (!person) return null;\n        return `${person.GivenName || ''} ${person.Surname || ''}`.trim();\n    }).filter(Boolean);\n\n    const totalGeral = attr(r.ResGlobalInfo?.Total, 'AmountAfterTax');\n\n    return { localizador: id, status, quartos, hospedes: nomesHospedes, totalGeral };\n}\n\nconst resultado = reservas.map(formatarReserva);\n\nlet mensagem;\nif (resultado.length === 1) {\n    const r = resultado[0];\n    const linhas = [];\n    linhas.push(`Reserva ${r.localizador} — status: ${r.status}`);\n    if (r.hospedes.length) linhas.push(`Hóspede(s): ${r.hospedes.join(', ')}`);\n    r.quartos.forEach(q => {\n        linhas.push(`Quarto: ${q.nomeQuarto} | Check-in: ${q.checkin} | Check-out: ${q.checkout}${q.total ? ` | Valor: R$ ${q.total}` : ''}`);\n    });\n    if (r.totalGeral) linhas.push(`Valor total da reserva: R$ ${r.totalGeral}`);\n    mensagem = linhas.join('\\n');\n} else {\n    const linhas = [`Encontrei ${resultado.length} reservas:`];\n    resultado.forEach(r => {\n        const datas = r.quartos.map(q => `${q.checkin} a ${q.checkout}`).join(', ');\n        linhas.push(`- Reserva ${r.localizador} (${r.status}) — ${r.hospedes.join(', ') || 'hóspede não identificado'} — ${datas}`);\n    });\n    mensagem = linhas.join('\\n');\n}\n\nreturn [{ json: { encontrada: true, quantidade: resultado.length, reservas: resultado, mensagem } }];\n"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "respond-cons",
+      "name": "Respond_to_Webhook",
+      "parameters": {
+        "options": {},
+        "respondWith": "firstIncomingItem"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "connections": {
+    "Format_Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond_to_Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML_Parser",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare_XML": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook_Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare_XML",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML_Parser": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Format_Result",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "44724f49-9f6d-465a-9fea-4349c74e7b75",
+  "activeVersionId": "44724f49-9f6d-465a-9fea-4349c74e7b75",
+  "versionCounter": 1,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-19T21:22:42.618Z",
+      "createdAt": "2026-08-19T21:22:42.618Z",
+      "role": "workflow:owner",
+      "workflowId": "r4DkaGDLFG9oT9Qu",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": []
+}

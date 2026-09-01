@@ -1,0 +1,464 @@
+{
+  "updatedAt": "2026-08-26T19:28:41.781Z",
+  "createdAt": "2026-08-21T15:23:44.533Z",
+  "id": "BHS5wnSRAmcJ70xp",
+  "name": "PROD_SIA_GH - Tool Verificar Disponibilidade",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "webhook-disp",
+      "name": "Webhook_Trigger",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "prod-sia-gh-disponibilidade",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "hotel-teste-verificar-disponibilidade"
+    },
+    {
+      "id": "prepare-xml-disp",
+      "name": "Prepare_XML",
+      "parameters": {
+        "jsCode": "// Extrai body se vier via Webhook HTTP ou Repasse de Tool\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\n\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.checkin) {\n            const delimiter = str.includes(',') ? ',' : (str.includes('&') ? '&' : ' ');\n            const pairs = str.split(delimiter);\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    input[key] = value;\n                }\n            });\n        }\n    }\n}\n\n// Identificar Hotel Alvo: Hostel (4988) vs Pouso/Pousada (6187)\nconst rawHotel = (input.hotel || input.propriedade || input.hotelCode || input.hotel_code || '').toString().toLowerCase().trim();\nlet hotelCode = '4988';\nlet hotelNome = 'History Hostel';\nlet regimeAlimentar = 'Só Hospedagem (cozinha compartilhada)';\n\nif (rawHotel.includes('pouso') || rawHotel.includes('pousada') || rawHotel === '6187') {\n    hotelCode = '6187';\n    hotelNome = 'Pouso History (Pousada)';\n    regimeAlimentar = '☕ Café da Manhã Incluso';\n}\n\nconst rawCheckin = input.checkin || input.checkIn || input.check_in || input.data_checkin;\nconst rawCheckout = input.checkout || input.checkOut || input.check_out || input.data_checkout;\n\nfunction _pad(n){ return String(n).padStart(2,'0'); }\nfunction _buildISO(y, mo, d){\n    y = parseInt(y,10); mo = parseInt(mo,10); d = parseInt(d,10);\n    if (!y || !mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return null;\n    if (y < 100) y += 2000;\n    const dt = new Date(Date.UTC(y, mo-1, d));\n    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== d) return null;\n    return `${y}-${_pad(mo)}-${_pad(d)}`;\n}\n\nconst _PT_MESES = { janeiro:1, fevereiro:2, 'março':3, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12, jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10, nov:11, dez:12 };\n\nfunction _normalizeDate(raw){\n    if (raw === null || raw === undefined) return null;\n    let s = String(raw).trim().toLowerCase();\n    if (!s) return null;\n    const _hoje = new Date();\n    const _anoAtual = _hoje.getFullYear();\n    const _mesAtual = _hoje.getMonth() + 1;\n\n    let m = s.match(/^(\\d{4})[-\\/. ](\\d{1,2})[-\\/. ](\\d{1,2})$/);\n    if (m) return _buildISO(m[1], m[2], m[3]);\n\n    m = s.match(/^(\\d{1,2})[-\\/. ](\\d{1,2})[-\\/. ](\\d{2,4})$/);\n    if (m) return _buildISO(m[3], m[2], m[1]);\n\n    m = s.match(/^(\\d{1,2})[-\\/. ](\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, m[2], m[1]);\n\n    m = s.match(/^(?:dia\\s+)?(\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, _mesAtual, m[1]);\n\n    m = s.match(/^(\\d{1,2})\\s*(?:de\\s+)?([a-zç]+)\\.?\\s*(?:de\\s+)?(\\d{2,4})?$/);\n    if (m && _PT_MESES[m[2]]) {\n        const y = m[3] || _anoAtual;\n        return _buildISO(y, _PT_MESES[m[2]], m[1]);\n    }\n\n    const dt = new Date(raw);\n    if (!isNaN(dt.getTime())) return _buildISO(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());\n    return null;\n}\n\nif (!rawCheckin || !rawCheckout) {\n    throw new Error(\"As datas de check-in e check-out são obrigatórias.\");\n}\n\nconst checkin = _normalizeDate(rawCheckin);\nlet checkout = _normalizeDate(rawCheckout);\n\nif (!checkin || !checkout) {\n    throw new Error(`Datas inválidas. Checkin: ${rawCheckin}, Checkout: ${rawCheckout}`);\n}\n\nconst adults = parseInt(input.adults || input.adultos || 1, 10);\nconst children = parseInt(input.children || input.criancas || 0, 10);\n\nlet childXml = '';\nif (children > 0) {\n    childXml = `<GuestCount AgeQualifyingCode=\"8\" Count=\"${children}\" Age=\"10\"/>`;\n}\n\nconst xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelAvailRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\">\n    <AvailRequestSegments>\n        <AvailRequestSegment>\n            <HotelSearchCriteria AvailableOnlyIndicator=\"true\">\n                <Criterion>\n                    <HotelRef HotelCode=\"${hotelCode}\"/>\n                </Criterion>\n            </HotelSearchCriteria>\n            <RoomStayCandidates>\n                <RoomStayCandidate EffectiveDate=\"${checkin}\" ExpireDate=\"${checkout}\">\n                    <GuestCounts>\n                        <GuestCount AgeQualifyingCode=\"10\" Count=\"${adults}\"/>\n                        ${childXml}\n                    </GuestCounts>\n                </RoomStayCandidate>\n            </RoomStayCandidates>\n        </AvailRequestSegment>\n    </AvailRequestSegments>\n</OTA_HotelAvailRQ>`;\n\nreturn [{ json: { xmlRequest: xml, hotelCode, hotelNome, regimeAlimentar, checkin, checkout, adults, children } }];"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "EIpm5065rKjYksFk",
+          "name": "FOCO_API_PROD"
+        }
+      },
+      "id": "http-disp",
+      "name": "HTTP_Request",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {},
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://api.soufoco.com.br/v1/avaiability/ota/OTA_HotelAvailRQ"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "id": "xml-disp",
+      "name": "XML_Parser",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "format-disp",
+      "name": "Format_Result",
+      "parameters": {
+        "jsCode": "function fixEncoding(str) {\n  if (!str) return '';\n  try {\n    return decodeURIComponent(escape(str));\n  } catch (e) {\n    return str;\n  }\n}\n\nconst data = $json.OTA_HotelAvailRS || $json;\nconst { hotelCode, hotelNome, regimeAlimentar } = $('Prepare_XML').first().json;\n\nif (!data || data.Errors) {\n  const errMsg = data?.Errors?.Error?._ || data?.Errors?.Error?.Text || (Array.isArray(data?.Errors?.Error) ? data.Errors.Error.map(e => e._ || e.Text).join(', ') : \"Erro ao consultar quartos\");\n  return [{ json: {\n    disponivel: false,\n    hotelCode,\n    hotelName: hotelNome,\n    message: `Desculpe, não foram encontrados quartos disponíveis no ${hotelNome} para o período informado (${errMsg}).`,\n    roomsList: []\n  } }];\n}\n\nconst roomStays = data.RoomStays?.RoomStay;\nif (!roomStays) {\n  return [{ json: {\n    disponivel: false,\n    hotelCode,\n    hotelName: hotelNome,\n    message: `Desculpe, não foram encontrados quartos disponíveis no ${hotelNome} para as datas e ocupação informadas.`,\n    roomsList: []\n  } }];\n}\n\nconst stays = Array.isArray(roomStays) ? roomStays : [roomStays];\nconst roomsList = [];\n\nlet textoResumo = `🏨 ${hotelNome} — Acomodações Disponíveis (${regimeAlimentar}):\\n\\n`;\n\nstays.forEach(stay => {\n  const room = stay.RoomTypes?.RoomType?.TPA_Extensions?.Room || {};\n  const rawName = room.Name || stay.RoomTypes?.RoomType?.RoomDescription || \"Quarto Especial\";\n  const roomName = fixEncoding(rawName);\n  const roomId = room.ID || stay.RoomRates?.RoomRate?.RoomID;\n  \n  const ratePlanId = stay.RoomRates?.RoomRate?.RatePlanID;\n  const rates = stay.RoomRates?.RoomRate?.Rates?.Rate;\n  const rateList = Array.isArray(rates) ? rates : (rates ? [rates] : []);\n  \n  let totalAmount = 0;\n  rateList.forEach(r => {\n    if (r && r.Total) {\n      const val = parseFloat(r.Total.AmountAfterTax || r.Total.AmountBeforeTax || 0);\n      totalAmount += val;\n    }\n  });\n  \n  const avgPrice = rateList.length > 0 ? parseFloat((totalAmount / rateList.length).toFixed(2)) : totalAmount;\n  const maxAdults = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Adult || 2, 10);\n  const maxChildren = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Child || 0, 10);\n  \n  roomsList.push({\n    roomId,\n    roomName,\n    ratePlanId,\n    averagePrice: avgPrice,\n    totalPrice: parseFloat(totalAmount.toFixed(2)),\n    daysCount: rateList.length,\n    maxAdults,\n    maxChildren\n  });\n  \n  textoResumo += `• ${roomName}: Diária média R$ ${avgPrice.toFixed(2)} (Total: R$ ${totalAmount.toFixed(2)} para ${rateList.length} diária(s)) | Capacidade: ${maxAdults} Adulto(s)\\n`;\n});\n\nreturn [{ json: {\n  disponivel: true,\n  hotelCode,\n  hotelName: hotelNome,\n  regimeAlimentar,\n  quantidade: roomsList.length,\n  mensagem: textoResumo,\n  roomsList\n} }];"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "respond-disp",
+      "name": "Respond_to_Webhook",
+      "parameters": {
+        "options": {},
+        "respondWith": "firstIncomingItem"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "exec-trigger-BHS5wnSRAmcJ70xp",
+      "name": "Execute_Workflow_Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -200,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Format_Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond_to_Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML_Parser",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare_XML": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook_Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare_XML",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML_Parser": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Format_Result",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Execute_Workflow_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare_XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "f8269c3c-c438-4c26-a5eb-f6091ba56700",
+  "activeVersionId": "f8269c3c-c438-4c26-a5eb-f6091ba56700",
+  "versionCounter": 5,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-21T15:23:44.534Z",
+      "createdAt": "2026-08-21T15:23:44.534Z",
+      "role": "workflow:owner",
+      "workflowId": "BHS5wnSRAmcJ70xp",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-08-26T14:59:31.854Z",
+      "createdAt": "2026-08-26T14:59:31.854Z",
+      "id": "2AVSPmDzhgB31nN0",
+      "name": "PROD-History_Hostel"
+    },
+    {
+      "updatedAt": "2026-08-26T15:02:11.972Z",
+      "createdAt": "2026-08-26T15:02:11.972Z",
+      "id": "Q7aKIGKSA7NlHz2s",
+      "name": "PROD-Pouso_History"
+    },
+    {
+      "updatedAt": "2026-08-21T16:36:25.044Z",
+      "createdAt": "2026-08-21T16:36:25.044Z",
+      "id": "i6AS2lYvuq1c7dRl",
+      "name": "SIA-GH-PROD"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-08-26T19:28:41.783Z",
+    "createdAt": "2026-08-26T19:28:41.783Z",
+    "versionId": "f8269c3c-c438-4c26-a5eb-f6091ba56700",
+    "workflowId": "BHS5wnSRAmcJ70xp",
+    "nodes": [
+      {
+        "id": "webhook-disp",
+        "name": "Webhook_Trigger",
+        "parameters": {
+          "httpMethod": "POST",
+          "options": {},
+          "path": "prod-sia-gh-disponibilidade",
+          "responseMode": "responseNode"
+        },
+        "position": [
+          0,
+          0
+        ],
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "webhookId": "hotel-teste-verificar-disponibilidade"
+      },
+      {
+        "id": "prepare-xml-disp",
+        "name": "Prepare_XML",
+        "parameters": {
+          "jsCode": "// Extrai body se vier via Webhook HTTP ou Repasse de Tool\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\n\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.checkin) {\n            const delimiter = str.includes(',') ? ',' : (str.includes('&') ? '&' : ' ');\n            const pairs = str.split(delimiter);\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    input[key] = value;\n                }\n            });\n        }\n    }\n}\n\n// Identificar Hotel Alvo: Hostel (4988) vs Pouso/Pousada (6187)\nconst rawHotel = (input.hotel || input.propriedade || input.hotelCode || input.hotel_code || '').toString().toLowerCase().trim();\nlet hotelCode = '4988';\nlet hotelNome = 'History Hostel';\nlet regimeAlimentar = 'Só Hospedagem (cozinha compartilhada)';\n\nif (rawHotel.includes('pouso') || rawHotel.includes('pousada') || rawHotel === '6187') {\n    hotelCode = '6187';\n    hotelNome = 'Pouso History (Pousada)';\n    regimeAlimentar = '☕ Café da Manhã Incluso';\n}\n\nconst rawCheckin = input.checkin || input.checkIn || input.check_in || input.data_checkin;\nconst rawCheckout = input.checkout || input.checkOut || input.check_out || input.data_checkout;\n\nfunction _pad(n){ return String(n).padStart(2,'0'); }\nfunction _buildISO(y, mo, d){\n    y = parseInt(y,10); mo = parseInt(mo,10); d = parseInt(d,10);\n    if (!y || !mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return null;\n    if (y < 100) y += 2000;\n    const dt = new Date(Date.UTC(y, mo-1, d));\n    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== d) return null;\n    return `${y}-${_pad(mo)}-${_pad(d)}`;\n}\n\nconst _PT_MESES = { janeiro:1, fevereiro:2, 'março':3, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12, jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10, nov:11, dez:12 };\n\nfunction _normalizeDate(raw){\n    if (raw === null || raw === undefined) return null;\n    let s = String(raw).trim().toLowerCase();\n    if (!s) return null;\n    const _hoje = new Date();\n    const _anoAtual = _hoje.getFullYear();\n    const _mesAtual = _hoje.getMonth() + 1;\n\n    let m = s.match(/^(\\d{4})[-\\/. ](\\d{1,2})[-\\/. ](\\d{1,2})$/);\n    if (m) return _buildISO(m[1], m[2], m[3]);\n\n    m = s.match(/^(\\d{1,2})[-\\/. ](\\d{1,2})[-\\/. ](\\d{2,4})$/);\n    if (m) return _buildISO(m[3], m[2], m[1]);\n\n    m = s.match(/^(\\d{1,2})[-\\/. ](\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, m[2], m[1]);\n\n    m = s.match(/^(?:dia\\s+)?(\\d{1,2})$/);\n    if (m) return _buildISO(_anoAtual, _mesAtual, m[1]);\n\n    m = s.match(/^(\\d{1,2})\\s*(?:de\\s+)?([a-zç]+)\\.?\\s*(?:de\\s+)?(\\d{2,4})?$/);\n    if (m && _PT_MESES[m[2]]) {\n        const y = m[3] || _anoAtual;\n        return _buildISO(y, _PT_MESES[m[2]], m[1]);\n    }\n\n    const dt = new Date(raw);\n    if (!isNaN(dt.getTime())) return _buildISO(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());\n    return null;\n}\n\nif (!rawCheckin || !rawCheckout) {\n    throw new Error(\"As datas de check-in e check-out são obrigatórias.\");\n}\n\nconst checkin = _normalizeDate(rawCheckin);\nlet checkout = _normalizeDate(rawCheckout);\n\nif (!checkin || !checkout) {\n    throw new Error(`Datas inválidas. Checkin: ${rawCheckin}, Checkout: ${rawCheckout}`);\n}\n\nconst adults = parseInt(input.adults || input.adultos || 1, 10);\nconst children = parseInt(input.children || input.criancas || 0, 10);\n\nlet childXml = '';\nif (children > 0) {\n    childXml = `<GuestCount AgeQualifyingCode=\"8\" Count=\"${children}\" Age=\"10\"/>`;\n}\n\nconst xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelAvailRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\">\n    <AvailRequestSegments>\n        <AvailRequestSegment>\n            <HotelSearchCriteria AvailableOnlyIndicator=\"true\">\n                <Criterion>\n                    <HotelRef HotelCode=\"${hotelCode}\"/>\n                </Criterion>\n            </HotelSearchCriteria>\n            <RoomStayCandidates>\n                <RoomStayCandidate EffectiveDate=\"${checkin}\" ExpireDate=\"${checkout}\">\n                    <GuestCounts>\n                        <GuestCount AgeQualifyingCode=\"10\" Count=\"${adults}\"/>\n                        ${childXml}\n                    </GuestCounts>\n                </RoomStayCandidate>\n            </RoomStayCandidates>\n        </AvailRequestSegment>\n    </AvailRequestSegments>\n</OTA_HotelAvailRQ>`;\n\nreturn [{ json: { xmlRequest: xml, hotelCode, hotelNome, regimeAlimentar, checkin, checkout, adults, children } }];"
+        },
+        "position": [
+          240,
+          0
+        ],
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      },
+      {
+        "credentials": {
+          "httpBasicAuth": {
+            "id": "EIpm5065rKjYksFk",
+            "name": "FOCO_API_PROD"
+          }
+        },
+        "id": "http-disp",
+        "name": "HTTP_Request",
+        "parameters": {
+          "authentication": "genericCredentialType",
+          "body": "={{ $json.xmlRequest }}",
+          "contentType": "raw",
+          "genericAuthType": "httpBasicAuth",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              }
+            ]
+          },
+          "method": "POST",
+          "options": {},
+          "rawContentType": "application/xml",
+          "sendBody": true,
+          "sendHeaders": true,
+          "url": "https://api.soufoco.com.br/v1/avaiability/ota/OTA_HotelAvailRQ"
+        },
+        "position": [
+          480,
+          0
+        ],
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3
+      },
+      {
+        "id": "xml-disp",
+        "name": "XML_Parser",
+        "parameters": {
+          "options": {}
+        },
+        "position": [
+          720,
+          0
+        ],
+        "type": "n8n-nodes-base.xml",
+        "typeVersion": 1
+      },
+      {
+        "id": "format-disp",
+        "name": "Format_Result",
+        "parameters": {
+          "jsCode": "function fixEncoding(str) {\n  if (!str) return '';\n  try {\n    return decodeURIComponent(escape(str));\n  } catch (e) {\n    return str;\n  }\n}\n\nconst data = $json.OTA_HotelAvailRS || $json;\nconst { hotelCode, hotelNome, regimeAlimentar } = $('Prepare_XML').first().json;\n\nif (!data || data.Errors) {\n  const errMsg = data?.Errors?.Error?._ || data?.Errors?.Error?.Text || (Array.isArray(data?.Errors?.Error) ? data.Errors.Error.map(e => e._ || e.Text).join(', ') : \"Erro ao consultar quartos\");\n  return [{ json: {\n    disponivel: false,\n    hotelCode,\n    hotelName: hotelNome,\n    message: `Desculpe, não foram encontrados quartos disponíveis no ${hotelNome} para o período informado (${errMsg}).`,\n    roomsList: []\n  } }];\n}\n\nconst roomStays = data.RoomStays?.RoomStay;\nif (!roomStays) {\n  return [{ json: {\n    disponivel: false,\n    hotelCode,\n    hotelName: hotelNome,\n    message: `Desculpe, não foram encontrados quartos disponíveis no ${hotelNome} para as datas e ocupação informadas.`,\n    roomsList: []\n  } }];\n}\n\nconst stays = Array.isArray(roomStays) ? roomStays : [roomStays];\nconst roomsList = [];\n\nlet textoResumo = `🏨 ${hotelNome} — Acomodações Disponíveis (${regimeAlimentar}):\\n\\n`;\n\nstays.forEach(stay => {\n  const room = stay.RoomTypes?.RoomType?.TPA_Extensions?.Room || {};\n  const rawName = room.Name || stay.RoomTypes?.RoomType?.RoomDescription || \"Quarto Especial\";\n  const roomName = fixEncoding(rawName);\n  const roomId = room.ID || stay.RoomRates?.RoomRate?.RoomID;\n  \n  const ratePlanId = stay.RoomRates?.RoomRate?.RatePlanID;\n  const rates = stay.RoomRates?.RoomRate?.Rates?.Rate;\n  const rateList = Array.isArray(rates) ? rates : (rates ? [rates] : []);\n  \n  let totalAmount = 0;\n  rateList.forEach(r => {\n    if (r && r.Total) {\n      const val = parseFloat(r.Total.AmountAfterTax || r.Total.AmountBeforeTax || 0);\n      totalAmount += val;\n    }\n  });\n  \n  const avgPrice = rateList.length > 0 ? parseFloat((totalAmount / rateList.length).toFixed(2)) : totalAmount;\n  const maxAdults = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Adult || 2, 10);\n  const maxChildren = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Child || 0, 10);\n  \n  roomsList.push({\n    roomId,\n    roomName,\n    ratePlanId,\n    averagePrice: avgPrice,\n    totalPrice: parseFloat(totalAmount.toFixed(2)),\n    daysCount: rateList.length,\n    maxAdults,\n    maxChildren\n  });\n  \n  textoResumo += `• ${roomName}: Diária média R$ ${avgPrice.toFixed(2)} (Total: R$ ${totalAmount.toFixed(2)} para ${rateList.length} diária(s)) | Capacidade: ${maxAdults} Adulto(s)\\n`;\n});\n\nreturn [{ json: {\n  disponivel: true,\n  hotelCode,\n  hotelName: hotelNome,\n  regimeAlimentar,\n  quantidade: roomsList.length,\n  mensagem: textoResumo,\n  roomsList\n} }];"
+        },
+        "position": [
+          960,
+          0
+        ],
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2
+      },
+      {
+        "id": "respond-disp",
+        "name": "Respond_to_Webhook",
+        "parameters": {
+          "options": {},
+          "respondWith": "firstIncomingItem"
+        },
+        "position": [
+          1200,
+          0
+        ],
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1
+      },
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "id": "exec-trigger-BHS5wnSRAmcJ70xp",
+        "name": "Execute_Workflow_Trigger",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -200,
+          200
+        ]
+      }
+    ],
+    "connections": {
+      "Format_Result": {
+        "main": [
+          [
+            {
+              "index": 0,
+              "node": "Respond_to_Webhook",
+              "type": "main"
+            }
+          ]
+        ]
+      },
+      "HTTP_Request": {
+        "main": [
+          [
+            {
+              "index": 0,
+              "node": "XML_Parser",
+              "type": "main"
+            }
+          ]
+        ]
+      },
+      "Prepare_XML": {
+        "main": [
+          [
+            {
+              "index": 0,
+              "node": "HTTP_Request",
+              "type": "main"
+            }
+          ]
+        ]
+      },
+      "Webhook_Trigger": {
+        "main": [
+          [
+            {
+              "index": 0,
+              "node": "Prepare_XML",
+              "type": "main"
+            }
+          ]
+        ]
+      },
+      "XML_Parser": {
+        "main": [
+          [
+            {
+              "index": 0,
+              "node": "Format_Result",
+              "type": "main"
+            }
+          ]
+        ]
+      },
+      "Execute_Workflow_Trigger": {
+        "main": [
+          [
+            {
+              "node": "Prepare_XML",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Antonio SuaInteligencia",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "workflowPublishHistory": [
+      {
+        "createdAt": "2026-08-26T19:28:41.890Z",
+        "id": 1405,
+        "workflowId": "BHS5wnSRAmcJ70xp",
+        "versionId": "f8269c3c-c438-4c26-a5eb-f6091ba56700",
+        "event": "activated",
+        "userId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    ]
+  }
+}

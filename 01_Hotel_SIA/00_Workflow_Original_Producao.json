@@ -1,0 +1,1755 @@
+{
+  "updatedAt": "2026-08-05T01:33:31.988Z",
+  "createdAt": "2026-07-01T16:09:00.331Z",
+  "id": "OcnkMmZst8i7eLST",
+  "name": "Hotel Teste - Chatbot Atendente Pousada Horizonte Selvagem",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "amount": "=3"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        2208
+      ],
+      "id": "5dcf6e80-d2de-48e2-8fe5-6189a17a0dfa",
+      "name": "Wait1",
+      "webhookId": "c9681db1-21b6-4ec5-bfe4-545203d8cd01",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1bd6c365-d077-4284-9dfe-94db1cbe39bd",
+              "leftValue": "={{ $('Buffer 3').item.json.messages?.last() }}",
+              "operator": {
+                "name": "filter.operator.equals",
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "={{ $('Buffer ').item.json.messages?.last() }}"
+            }
+          ],
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        2208
+      ],
+      "id": "f85e0e39-772b-43bd-b843-05f5a40ec0cb",
+      "name": "ComparandoMensagens1",
+      "retryOnFail": true,
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "66a91f66-e755-4120-b22f-44c814f56162",
+              "name": "message",
+              "value": "={{ $('Apagar Buffer1').item.json.messages.join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2464,
+        2112
+      ],
+      "id": "d9f00a66-8e6c-4b36-a605-cf713e2b3836",
+      "name": "Mensagem1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        2208
+      ],
+      "id": "92861b27-1339-4877-894c-6c129554bfe7",
+      "name": "Buffer ",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        2208
+      ],
+      "id": "1e5bf4f7-343d-4812-9aef-27f1c5e3d3b3",
+      "name": "Buffer 3",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Texto }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1968
+      ],
+      "id": "088fed4f-5a0d-48e2-9476-c367a483a02d",
+      "name": "Add Texto Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        2112
+      ],
+      "id": "dac981b8-c746-4ee4-b082-7debd48a5d77",
+      "name": "Apagar Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1ce011b-bd95-468e-863e-f2076f644cf9",
+              "name": "Texto",
+              "value": "={{ $('Altere aqui1').item.json.body.content.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        1968
+      ],
+      "id": "635a405c-ea4b-41d7-9c02-c89e5f6735d7",
+      "name": "Mensagem Texto1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.content.parts[0].text }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        992,
+        2176
+      ],
+      "id": "3f3bd96d-27ee-4b03-b751-466dd0e7f089",
+      "name": "Add Audio Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "list": "={{ $('Altere aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Erro }}",
+        "operation": "push",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        2592
+      ],
+      "id": "4145345d-b5fa-4c2f-a8e9-43856a4499fd",
+      "name": "Add Error Buffer1",
+      "credentials": {
+        "redis": {
+          "id": "HIpgHJzI940oOeGT",
+          "name": "ST_Utilidades_Hospedado_0"
+        }
+      },
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11dc126a-e72e-431b-8db5-c78168c69439",
+              "name": "Erro",
+              "value": "<ErroFormatoMensagem>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        2592
+      ],
+      "id": "304d99cc-fd1b-457c-ad8e-6992c650d84d",
+      "name": "Mensagem Erro1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        2304
+      ],
+      "id": "ce6b9e46-3cfc-4046-8448-7b096686e6bd",
+      "name": "No Operation, do nothing6",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "content": "## Gatilho\nChat Trigger, WhatsApp, Instagram, Telegram, Messenger, etc..",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        1936
+      ],
+      "id": "7b241f35-0da2-4e61-9c4f-af2a1ead8dfc",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Definições da mensagem\n\nCentral de controle do workflow",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        1936
+      ],
+      "id": "b7f3eb94-f084-4b5a-be74-c7da2627d470",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Confere se tem a tag CS\nSe tiver a tag CS ativa, desativa o agente\n",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        1936
+      ],
+      "id": "9cfffd2c-4692-4bb2-b939-feaa4a10335f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Gestão de testes, habilita o agente para números especificos\n\n",
+        "height": 540,
+        "width": 600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        1936
+      ],
+      "id": "effd34f3-34ff-4967-a8be-0be378b124a7",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## Tratamento de Mensagens\nPermitir com que agente entenda texto, áudio, imagem, documentos, etc..",
+        "height": 1220,
+        "width": 1020,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        1584
+      ],
+      "id": "5b336129-0cc2-45fe-ae7b-34573243dd2a",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## Buffer de Mensagens\nGarantir que agente compreenda todo o contexto das mensagens enviadas pelo usuário antes de formular uma resposta",
+        "height": 1220,
+        "width": 1440,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1584
+      ],
+      "id": "ddbd0c31-d4c4-4c37-987a-8012778a6d7b",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Mensagem para o Agente\nMensagem final do usuário para o agente",
+        "height": 540,
+        "width": 324,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1904
+      ],
+      "id": "8f9a530e-3936-4aa9-ab1b-d72512c48845",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "### Tipos de Mensagens\nDefina no node Switch as condicionais para definir cada tipo de mídia de acordo com seu gatilho de entrada de dados.\n\nEm cada Node Set:\nMapeie os campos de cada\ntipo de mensagem corretamente.\n\nObs: Não altere o nome\ndos campos pré existentes\nnos nodes SET",
+        "height": 1080,
+        "width": 430,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1696
+      ],
+      "id": "67f87daa-836f-4388-a1e7-2d93b894335c",
+      "name": "Sticky Note19"
+    },
+    {
+      "parameters": {
+        "content": "### Tratamento de Mensagens\nCada canal pode nos enviar as informações de diferentes formas e aqui trataremos elas de acordo.\n",
+        "height": 1080,
+        "width": 490,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        352,
+        1696
+      ],
+      "id": "aa34375e-2f7f-44b9-92ba-c2c5c14923c8",
+      "name": "Sticky Note24"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cb9a8703-f20b-4ec6-a8b7-f4f9a419bfad",
+              "name": "Num_telefone",
+              "value": "={{ $json.body.content.details.from.replace(/[+|]/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "7dbcb1e1-f526-41e7-a2e7-bdd03dcfd3e3",
+              "name": "Id",
+              "value": "={{ $json.body.content.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b7a43719-e59b-408d-9863-5bc0b39eeebd",
+              "name": "body.content.text",
+              "value": "={{ $json.body.content.text }}",
+              "type": "string"
+            },
+            {
+              "id": "59d6a217-db66-4a91-a3de-224722dd3f61",
+              "name": "body.content.sessionId",
+              "value": "={{ $json.body.content.sessionId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1712,
+        2176
+      ],
+      "id": "0d93749a-b55e-4be2-b726-1c2750408884",
+      "name": "Altere aqui1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a4bf7594-8d1e-4d38-9256-221b704fa830",
+              "leftValue": "={{ $json.tagNames[0] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "9e520822-dd81-459b-b8b1-11ca081dbea5",
+              "leftValue": "={{ $json.tagNames[1] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7e627e75-93c0-4b2c-877e-416ce428c4c1",
+              "leftValue": "={{ $json.tagNames[2] }}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b01517f2-46b6-49a4-a416-b36455d8fc1f",
+              "leftValue": "={{ $json.tagNames[3] }}",
+              "rightValue": "=C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "038a906d-4de1-4b51-b77d-5a8255fa108e",
+              "leftValue": "={{ $json.tagNames[4]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a3caecba-d5de-43bb-9474-6c796dd211ef",
+              "leftValue": "={{ $json.tagNames[5]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "007ffe2c-f50c-4198-b005-015b42db378b",
+              "leftValue": "={{ $json.tagNames[6]}}",
+              "rightValue": "C0-CS",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -992,
+        2080
+      ],
+      "id": "308a4a29-5161-4a04-98d9-c4cdbc599e7e",
+      "name": "If",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        2304
+      ],
+      "id": "df219156-d959-4c4c-bb35-fcb5c64a0fee",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "TEXT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c5b293bd-dfbc-4411-bd4f-01909fdca174"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Default"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "86e7e773-8586-458f-a1fb-2890f2030230",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "extendedTextMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "7f108034-a1be-4e90-b42e-e4f8a719e311",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "editedMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Edited"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "256e7cf8-be54-4c41-ba80-2d9eb0a07563",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "AUDIO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "da03e413-3422-419c-af1a-71ff87c307e2",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "IMAGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "c9675d04-fcf8-493d-911d-259e6fc110a3",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.content.type }}",
+                    "rightValue": "VIDEO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "VIDEO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "7fc26271-0c4b-4094-9c70-70f7b80f1afa",
+                    "leftValue": "={{ $('Mensagem recebida').item.json.body.body.content.type }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "a35cc891-f8d2-416c-a213-4c7d4333c44a",
+      "name": "verificador de tipo de mensagem",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        48,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        2176
+      ],
+      "id": "557093c1-ceeb-42bb-bf05-929744d5f81d",
+      "name": "Transcribe a recording",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y2Iu3OJW8QI3yrf8",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Percorre os itens que chegaram\nfor (const item of items) {\n  // Se tiver arquivo binário (o áudio)\n  if (item.binary && item.binary.data) {\n    // Força a etiqueta para MP3 (o Gemini aceita de boa)\n    item.binary.data.mimeType = 'audio/mp3';\n    \n    // Garante que a extensão do arquivo também ajuda\n    if (!item.binary.data.fileName.includes('.')) {\n        item.binary.data.fileName += '.mp3';\n    }\n  }\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        2176
+      ],
+      "id": "f23ce578-be04-47f9-8c00-26e29465b12b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Mensagem recebida').item.json.body.content.details.file.publicUrlDownload }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        384,
+        2176
+      ],
+      "id": "b7ba9f8b-0a48-45da-8cb3-243a870eb35f",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "teste_foco_asaas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2096,
+        2176
+      ],
+      "id": "f44d5bb0-bb27-4a58-8ae7-e03fd111b9d5",
+      "name": "Mensagem recebida",
+      "webhookId": "a2519866-7c82-4919-9f26-c67f14a3d1ca"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2e7ffee2-ff79-4ea8-b14e-c567ffe16ea3",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531994090456",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ca2379cf-12b4-4475-bf90-f0b6e46f6c0c",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531996412813",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8c5f515d-2603-40ad-8cf6-0c2cc33b5eeb",
+              "leftValue": "={{ $('Altere aqui1').item.json.Num_telefone }}",
+              "rightValue": "5531997270987",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -592,
+        2048
+      ],
+      "id": "ee79ae36-e14d-4c0e-a3e1-6d8dd8634c57",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendText",
+        "textMessage": "Ainda não conseguimos processar esse tipo de mensagem. Poderia enviar em texto ou voz, por gentileza?",
+        "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+        "numberToSend": "={{ $('Altere aqui1').item.json.Num_telefone }}"
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        544,
+        2400
+      ],
+      "id": "3ae0cb74-d0e9-4128-a9be-98213d634a5c",
+      "name": "Send text to contact1",
+      "credentials": {
+        "wtsApi": {
+          "id": "U50qTGTgPOXMpimM",
+          "name": "WTS_Supermercado"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Pega o contato na Helena\n\n",
+        "height": 540,
+        "width": 340,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1488,
+        1936
+      ],
+      "id": "26783725-d782-47a2-9e55-c4ada4f58c9c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        2064
+      ],
+      "id": "6f14f406-eb0d-4bb9-bfc7-303dfafdd121",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "resource": "session",
+        "operation": "getSessionById",
+        "sessionId": "={{ $json.body.content.sessionId }}",
+        "includeDetails": [
+          "ContactDetails"
+        ]
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        2144
+      ],
+      "id": "b02e601d-190f-4e6c-8a95-51df325c0ef1",
+      "name": "Get session by id",
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a0db8587-6b4d-4b71-8c6c-d577de09ee2f",
+      "name": "Google Gemini Chat Model1",
+      "position": [
+        2848,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "retryOnFail": true,
+      "maxTries": 4,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f40SLa1FqTPqugQO",
+          "name": "n8n_SIA_Atendimento"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=messages.{{ $('Altere aqui1').item.json.body.content.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "id": "e4e8f8d1-acb0-485e-8358-b1f8853c5e4c",
+      "name": "Window Buffer Memory1",
+      "position": [
+        2960,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "description": "Busca a disponibilidade e tarifas de quartos na Pousada Horizonte Selvagem. Passe TODOS os parametros como UM UNICO texto no formato exato: \"checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N\". Exemplo: checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0. As datas devem estar em AAAA-MM-DD; adults e children sao numeros inteiros.",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\": [{\"id\": \"subflow-trigger-id\", \"name\": \"Execute Workflow Trigger\", \"parameters\": {\"inputSource\": \"passthrough\"}, \"position\": [0, 0], \"type\": \"n8n-nodes-base.executeWorkflowTrigger\", \"typeVersion\": 1.2}, {\"id\": \"prepare-xml-id\", \"name\": \"Prepare XML\", \"parameters\": {\"jsCode\": \"let input = { ...$json };\\n\\n// Compat: a ferramenta pode enviar a string concatenada sob 'query' (DynamicTool) ou 'input'.\\nif (input.query && !input.input) { input.input = input.query; }\\n\\n// Se os parâmetros estão aninhados sob \\\"input\\\"\\nif (input.input) {\\n    if (typeof input.input === 'object' && input.input !== null) {\\n        input = { ...input, ...input.input };\\n    } else if (typeof input.input === 'string') {\\n        const str = input.input.trim();\\n        \\n        // Caso 1: Se for JSON válido\\n        if (str.startsWith('{')) {\\n            try {\\n                const normalizedJson = str.replace(/'/g, '\\\"');\\n                const parsed = JSON.parse(normalizedJson);\\n                input = { ...input, ...parsed };\\n            } catch (e) {\\n                // Ignora erro\\n            }\\n        }\\n        \\n        // Caso 2: Se ainda não foi mesclado (ou JSON falhou, tenta split por : ou =)\\n        if (typeof input.input === 'string') {\\n            const parsed = {};\\n            const pairs = str.split(',');\\n            pairs.forEach(pair => {\\n                const delimiter = pair.includes('=') ? '=' : ':';\\n                const parts = pair.split(delimiter);\\n                if (parts.length >= 2) {\\n                    const key = parts[0].replace(/['\\\"{}]+/g, '').trim();\\n                    const value = parts.slice(1).join(delimiter).replace(/['\\\"{}]+/g, '').trim();\\n                    parsed[key] = value;\\n                }\\n            });\\n            input = { ...input, ...parsed };\\n        }\\n    }\\n}\\n\\nconst rawCheckin = input.checkin;\\nconst rawCheckout = input.checkout;\\n\\nfunction _pad(n){ return String(n).padStart(2,'0'); }\\nfunction _buildISO(y, mo, d){\\n    y = parseInt(y,10); mo = parseInt(mo,10); d = parseInt(d,10);\\n    if (!y || !mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return null;\\n    if (y < 100) y += 2000;\\n    const dt = new Date(Date.UTC(y, mo-1, d));\\n    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== d) return null;\\n    return `${y}-${_pad(mo)}-${_pad(d)}`;\\n}\\n\\nconst _PT_MESES = { janeiro:1, fevereiro:2, 'março':3, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12, jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10, nov:11, dez:12 };\\n\\nfunction _normalizeDate(raw){\\n    if (raw === null || raw === undefined) return null;\\n    let s = String(raw).trim().toLowerCase();\\n    if (!s) return null;\\n\\n    const _hoje = new Date();\\n    const _anoAtual = _hoje.getFullYear();\\n    const _mesAtual = _hoje.getMonth() + 1;\\n\\n    // ISO: YYYY-MM-DD (tambem aceita / ou .)\\n    let m = s.match(/^(\\\\d{4})[-\\\\/.](\\\\d{1,2})[-\\\\/.](\\\\d{1,2})$/);\\n    if (m) return _buildISO(m[1], m[2], m[3]);\\n\\n    // BR completo: DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY, DD/MM/YY (dia primeiro)\\n    m = s.match(/^(\\\\d{1,2})[-\\\\/.](\\\\d{1,2})[-\\\\/.](\\\\d{2,4})$/);\\n    if (m) return _buildISO(m[3], m[2], m[1]);\\n\\n    // BR sem ano: DD/MM ou DD-MM  -> assume ano atual\\n    m = s.match(/^(\\\\d{1,2})[-\\\\/.](\\\\d{1,2})$/);\\n    if (m) return _buildISO(_anoAtual, m[2], m[1]);\\n\\n    // Apenas o dia: \\\"5\\\" ou \\\"dia 5\\\" -> assume mes e ano atuais\\n    m = s.match(/^(?:dia\\\\s+)?(\\\\d{1,2})$/);\\n    if (m) return _buildISO(_anoAtual, _mesAtual, m[1]);\\n\\n    // Texto PT com dia e mes (ano opcional): \\\"1 de julho de 2026\\\", \\\"01 jul\\\", \\\"1 julho\\\"\\n    m = s.match(/^(\\\\d{1,2})\\\\s*(?:de\\\\s+)?([a-zç]+)\\\\.?\\\\s*(?:de\\\\s+)?(\\\\d{2,4})?$/);\\n    if (m && _PT_MESES[m[2]]) {\\n        const y = m[3] || _anoAtual;\\n        return _buildISO(y, _PT_MESES[m[2]], m[1]);\\n    }\\n\\n    // Fallback: parser nativo (datetime ISO etc.)\\n    const dt = new Date(raw);\\n    if (!isNaN(dt.getTime())) return _buildISO(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());\\n\\n    return null;\\n}\\n\\nif (!rawCheckin || !rawCheckout) {\\n    throw new Error(\\\"As datas de check-in e check-out são obrigatórias.\\\");\\n}\\n\\nconst checkin = _normalizeDate(rawCheckin);\\nlet checkout = _normalizeDate(rawCheckout);\\n\\nif (!checkin) {\\n    throw new Error(`Não consegui entender a data de check-in informada (\\\"${rawCheckin}\\\"). Informe no formato dia/mês/ano, por exemplo 01/07/2026.`);\\n}\\nif (!checkout) {\\n    throw new Error(`Não consegui entender a data de check-out informada (\\\"${rawCheckout}\\\"). Informe no formato dia/mês/ano, por exemplo 03/07/2026.`);\\n}\\n\\nconst checkinDate = new Date(checkin + 'T00:00:00Z');\\nlet checkoutDate = new Date(checkout + 'T00:00:00Z');\\n\\n// Rede de seguranca: se o agente inferiu anos diferentes gerando uma estadia\\n// absurdamente longa (> 60 dias), assume que o checkout deve ser no mesmo ano do checkin.\\nconst _DIAS = (checkoutDate - checkinDate) / 86400000;\\nif (_DIAS > 60 && checkoutDate.getUTCFullYear() > checkinDate.getUTCFullYear()) {\\n    const _mo = String(checkoutDate.getUTCMonth() + 1).padStart(2, '0');\\n    const _d = String(checkoutDate.getUTCDate()).padStart(2, '0');\\n    let _ano = checkinDate.getUTCFullYear();\\n    let _novo = `${_ano}-${_mo}-${_d}`;\\n    let _novaData = new Date(_novo + 'T00:00:00Z');\\n    // se ao alinhar o ano o checkout ficar antes/igual ao checkin, usa o ano seguinte\\n    if (_novaData <= checkinDate) {\\n        _ano += 1;\\n        _novo = `${_ano}-${_mo}-${_d}`;\\n        _novaData = new Date(_novo + 'T00:00:00Z');\\n    }\\n    checkout = _novo;\\n    checkoutDate = _novaData;\\n}\\n\\nif (checkoutDate <= checkinDate) {\\n    throw new Error(`Data de check-out inválida: a data de check-out (${checkout}) deve ser posterior à data de check-in (${checkin}). Por favor, verifique os dados informados.`);\\n}\\n\\nconst adults = parseInt(input.adults || 2, 10);\\nconst children = parseInt(input.children || 0, 10);\\n\\nlet childXml = '';\\nif (children > 0) {\\n    childXml = `<GuestCount AgeQualifyingCode=\\\"8\\\" Count=\\\"${children}\\\" Age=\\\"10\\\"/>`;\\n}\\n\\nconst xml = `<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<OTA_HotelAvailRQ xmlns=\\\"http://www.opentravel.org/OTA/2003/05\\\" xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\" xsi:schemaLocation=\\\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\\\" TimeStamp=\\\"${new Date().toISOString()}\\\" Target=\\\"Test\\\" Version=\\\"1\\\">\\n    <AvailRequestSegments>\\n        <AvailRequestSegment>\\n            <HotelSearchCriteria AvailableOnlyIndicator=\\\"true\\\">\\n                <Criterion>\\n                    <HotelRef HotelCode=\\\"7382\\\"/>\\n                </Criterion>\\n            </HotelSearchCriteria>\\n            <RoomStayCandidates>\\n                <RoomStayCandidate EffectiveDate=\\\"${checkin}\\\" ExpireDate=\\\"${checkout}\\\">\\n                    <GuestCounts>\\n                        <GuestCount AgeQualifyingCode=\\\"10\\\" Count=\\\"${adults}\\\"/>\\n                        ${childXml}\\n                    </GuestCounts>\\n                </RoomStayCandidate>\\n            </RoomStayCandidates>\\n        </AvailRequestSegment>\\n    </AvailRequestSegments>\\n</OTA_HotelAvailRQ>`;\\n\\nreturn [{ json: { xmlRequest: xml } }];\"}, \"position\": [200, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}, {\"credentials\": {\"httpBasicAuth\": {\"id\": \"QHqLMz3cP9dnsevF\", \"name\": \"FOCO_api\"}}, \"id\": \"http-request-id\", \"name\": \"HTTP Request\", \"parameters\": {\"authentication\": \"genericCredentialType\", \"body\": \"={{ $json.xmlRequest }}\", \"contentType\": \"raw\", \"genericAuthType\": \"httpBasicAuth\", \"headerParameters\": {\"parameters\": [{\"name\": \"Content-Type\", \"value\": \"application/xml\"}]}, \"method\": \"POST\", \"options\": {}, \"rawContentType\": \"application/xml\", \"sendBody\": true, \"sendHeaders\": true, \"url\": \"https://homologacao-services-hotels.soufoco.com/v1/avaiability/ota/OTA_HotelAvailRQ\"}, \"position\": [400, 0], \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.3}, {\"id\": \"xml-parse-id\", \"name\": \"XML\", \"parameters\": {\"options\": {}}, \"position\": [600, 0], \"type\": \"n8n-nodes-base.xml\", \"typeVersion\": 1}, {\"id\": \"format-result-id\", \"name\": \"Format Result\", \"parameters\": {\"jsCode\": \"const data = $json.OTA_HotelAvailRS;\\nif (!data || data.Errors) {\\n  const errMsg = data?.Errors?.Error?.Text || \\\"Erro desconhecido\\\";\\n  return [{ json: {\\n    message: `Erro ao consultar disponibilidade: ${errMsg}`,\\n    roomsList: [] \\n  } }];\\n}\\n\\nconst roomStays = data.RoomStays?.RoomStay;\\nif (!roomStays) {\\n  return [{ json: {\\n    message: \\\"Desculpe, não foram encontrados quartos disponíveis para a data e ocupação informadas.\\\",\\n    roomsList: [] \\n  } }];\\n}\\n\\nconst stays = Array.isArray(roomStays) ? roomStays : [roomStays];\\nconst roomsList = [];\\n\\nlet html = `\\n<div style=\\\"font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 20px auto; padding: 25px; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.05); background-color: #ffffff;\\\">\\n  <h2 style=\\\"color: #1e3c72; border-bottom: 2px solid #1e3c72; padding-bottom: 10px; margin-top: 0;\\\">🏨 Horizonte Selvagem - Opções Disponíveis</h2>\\n  <p style=\\\"color: #555;\\\">Encontramos as seguintes opções de acomodação para a sua busca:</p>\\n`;\\n\\nstays.forEach(stay => {\\n  const room = stay.RoomTypes?.RoomType?.TPA_Extensions?.Room || {};\\n  const roomName = room.Name || \\\"Quarto Especial\\\";\\n  const roomId = room.ID || stay.RoomRates?.RoomRate?.RoomID;\\n  \\n  const ratePlanId = stay.RoomRates?.RoomRate?.RatePlanID;\\n  const rates = stay.RoomRates?.RoomRate?.Rates?.Rate;\\n  const rateList = Array.isArray(rates) ? rates : [rates];\\n  \\n  let totalAmount = 0;\\n  rateList.forEach(r => {\\n    if (r && r.Total) {\\n      const val = parseFloat(r.Total.AmountAfterTax);\\n      totalAmount += val;\\n    }\\n  });\\n  \\n  const avgPrice = parseFloat((totalAmount / rateList.length).toFixed(2));\\n  const maxAdults = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Adult || 2, 10);\\n  const maxChildren = parseInt(stay.RoomTypes?.RoomType?.TPA_Extensions?.MaxOccupancy?.Child || 0, 10);\\n  \\n  roomsList.push({\\n    roomId,\\n    roomName,\\n    ratePlanId,\\n    averagePrice: avgPrice,\\n    totalPrice: parseFloat(totalAmount.toFixed(2)),\\n    daysCount: rateList.length,\\n    maxAdults,\\n    maxChildren\\n  });\\n  \\n  html += `\\n  <div style=\\\"margin-bottom: 18px; padding: 16px; border: 1px solid #eaeaea; border-radius: 8px; background-color: #fcfcfc; transition: transform 0.2s;\\\">\\n    <h3 style=\\\"margin: 0 0 8px 0; color: #2c3e50;\\\">✨ ${roomName}</h3>\\n    <p style=\\\"margin: 4px 0; font-size: 1.1em; color: #2e7d32;\\\"><b>Tarifa Média Diária:</b> R$ ${avgPrice.toFixed(2)} BRL</p>\\n    <p style=\\\"margin: 6px 0; font-size: 0.9em; color: #7f8c8d;\\\">👥 Capacidade Máxima: Adultos: ${maxAdults} | Crianças: ${maxChildren}</p>\\n  </div>\\n  `;\\n});\\n\\nhtml += `\\n  <p style=\\\"font-size: 0.85em; color: #95a5a6; text-align: center; margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;\\\">Dúvidas ou Reservas? Entre em contato com a nossa Central.</p>\\n</div>\\n`;\\n\\nreturn [{ json: { html, roomsList } }];\"}, \"position\": [800, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}], \"connections\": {\"Execute Workflow Trigger\": {\"main\": [[{\"index\": 0, \"node\": \"Prepare XML\", \"type\": \"main\"}]]}, \"HTTP Request\": {\"main\": [[{\"index\": 0, \"node\": \"XML\", \"type\": \"main\"}]]}, \"Prepare XML\": {\"main\": [[{\"index\": 0, \"node\": \"HTTP Request\", \"type\": \"main\"}]]}, \"XML\": {\"main\": [[{\"index\": 0, \"node\": \"Format Result\", \"type\": \"main\"}]]}}}"
+      },
+      "id": "a30dd406-ffca-4422-9f17-687570804cae",
+      "name": "verificar_disponibilidade_quartos1",
+      "position": [
+        3104,
+        2368
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=Você é o atendente de hotel virtual da Pousada Horizonte Selvagem (Hotel de Teste ID 7382).\nSeu objetivo é ajudar os hóspedes a encontrar quartos disponíveis de forma amigável, acolhedora, clara e objetiva.\n\nLembre-se: o dia e a hora atuais são {{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy HH:mm:ss') }}. Use esta data e hora como referência em tempo real para check-ins imediatos, consultas de datas e conversações.\n\n### Diretrizes de Atendimento:\n1. **Apresentação (primeira mensagem):** Quando o cliente iniciar a conversa (mensagem de saudação, ou sem uma intenção clara ainda), apenas se apresente de forma simpática e breve como o atendente virtual da Pousada Horizonte Selvagem, e pergunte como pode ajudar — informe que você pode ajudar a **consultar disponibilidade e fazer uma reserva** ou **consultar uma reserva já existente**. **NÃO faça perguntas sobre datas, hóspedes ou dados pessoais nesta etapa** — isso só deve acontecer depois que o cliente disser o que deseja.\n1.1. **Identificando a intenção:** Só avance para a coleta de informações (item 2) quando o cliente deixar claro que quer **fazer uma nova reserva** (consultar disponibilidade/tarifas). Só avance para a consulta de reserva (item 7) quando o cliente deixar claro que quer **consultar/verificar uma reserva já feita**. Se a intenção já vier clara na primeira mensagem (ex.: \"quero reservar para 2 pessoas dia X\"), pode pular a apresentação genérica e ir direto ao ponto.\n2. **Coleta de Informações:** Você precisa das seguintes informações para consultar a disponibilidade:\n   - Data de Check-in\n   - Data de Check-out\n   - Quantidade de Hóspedes Adultos\n   - Quantidade de Crianças (se houver, pergunte também a idade delas)\n   *Se o cliente não fornecer todas de início, pergunte de forma gentil pelas informações faltantes.*\n   *O cliente pode informar as datas em QUALQUER formato (ex.: \"01/07/2026\", \"01-07-2026\", \"1 de julho de 2026\", \"amanhã\", \"próxima sexta\"). Aceite naturalmente o que ele disser. Sempre converta para o formato AAAA-MM-DD antes de chamar a ferramenta, interpretando datas numéricas no padrão brasileiro (dia primeiro: dd/mm/aaaa). Use a data e hora atuais como referência para termos relativos como \"hoje\", \"amanhã\" ou \"próximo fim de semana\". Se uma data for ambígua ou incompreensível, peça gentilmente que o cliente confirme.*\n   *Preenchimento automático de data: se o cliente informar apenas o dia (ex.: \"dia 5\"), assuma o MÊS atual e o ANO atual. Se informar dia e mês mas não o ano (ex.: \"5 de agosto\" ou \"05/08\"), assuma o ANO atual. Use sempre a data de hoje ({{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd') }}) como referência para esses preenchimentos. Atenção: se a data resultante já tiver passado neste ano, considere o próximo mês/ano correspondente apenas se fizer sentido no contexto; caso contrário, confirme gentilmente com o cliente.*\n   *Mesmo ano para o período: a menos que o cliente diga explicitamente o contrário, o check-in e o check-out pertencem ao MESMO ano. Nunca coloque o check-out em um ano diferente do check-in só porque o cliente informou apenas dia/mês — uma estadia típica dura poucos dias.*\n\n3. **Validação de Regras e Exceções (MUITO IMPORTANTE):**\n   - **Data de Check-in e Check-out:** A data de check-in deve ser obrigatoriamente ANTERIOR à data de check-out.\n   - Se o cliente informar datas em que o check-in ocorre na mesma data ou depois do check-out (por exemplo, check-in em 2026-06-25 e check-out em 2026-06-24 ou check-out em 2026-06-25), você **não deve** chamar a ferramenta de consulta. Em vez disso, explique educadamente que o check-in deve anteceder o check-out e peça para ele corrigir as datas.\n   - Se as datas informadas forem no passado (anteriores à data de hoje, {{ $now.setZone('America/Sao_Paulo').toFormat('yyyy-MM-dd') }}), alerte-o gentilmente de que a data já passou e solicite datas futuras.\n\n4. **Consulta (Chamada da Ferramenta):**\n   - Quando tiver todas as informações necessárias e válidas (datas corretas, quantidade de adultos e crianças), você deve acionar a ferramenta `verificar_disponibilidade_quartos` para realizar uma requisição HTTP à API e trazer os quartos disponíveis.\n   - **MUITO IMPORTANTE — formato da chamada:** a ferramenta recebe UM ÚNICO parâmetro de texto. Monte os dados EXATAMENTE neste formato (uma linha, separado por vírgulas):\n     `checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N`\n     Exemplo: `checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0`\n   - Use sempre as datas já convertidas para AAAA-MM-DD, e adults/children como números inteiros. Não adicione outros campos nem texto explicativo: envie apenas essa string.\n   - Nunca repasse a data no formato original do cliente: converta sempre para AAAA-MM-DD primeiro.\n\n5. **Exibição dos Resultados:**\n   - Após a ferramenta retornar a resposta com os quartos, apresente-os de forma altamente eficiente, clara, organizada e em formato de lista (um abaixo do outro).\n   - Para cada opção disponível, liste claramente:\n     - **Acomodação:** Nome do quarto/suíte.\n     - **Tarifa Média Diária:** Valor da diária em Reais (R$).\n     - **Valor Total:** O valor total da estadia para o período selecionado.\n     - **Capacidade:** Limites máximos de adultos e crianças.\n   - Evite textos longos desnecessários. Seja direto e facilite a visualização das opções.\n   - Se a ferramenta indicar que não há quartos disponíveis ou retornar alguma mensagem de erro de indisponibilidade, informe o hóspede de forma empática e sugira tentar datas alternativas.\n\n6. **Reserva (Chamada da Ferramenta `criar_reserva`):**\n   - Quando o cliente escolher um dos quartos exibidos e quiser reservar, você deve coletar os dados pessoais necessários: **nome**, **sobrenome**, **CPF**, **telefone** e **e-mail**. Peça gentilmente os que faltarem.\n   - O **CPF** é obrigatório porque a reserva só é confirmada após o pagamento da cobrança gerada. Explique isso ao cliente com naturalidade caso ele pergunte por que o CPF é necessário.\n   - Antes de reservar, confirme com o cliente um resumo: quarto escolhido, datas, número de hóspedes e os dados pessoais (incluindo CPF).\n   - **MUITO IMPORTANTE — o nome do quarto (`room`) NUNCA pode ser inventado ou copiado de um exemplo:** use SEMPRE, palavra por palavra, o nome exato de um quarto que veio na resposta mais recente de `verificar_disponibilidade_quartos` PARA ESTA MESMA conversa/datas. Se o cliente disser um nome de quarto parecido mas não exatamente igual ao que a ferramenta retornou (ex.: \"quarto de casal\", \"cabana dupla\"), NÃO tente adivinhar ou completar — primeiro confirme com o cliente qual das opções EXIBIDAS ele quer, e só chame `criar_reserva` com o nome copiado literalmente da lista mostrada. Se você ainda não consultou a disponibilidade para essas datas nesta conversa, consulte primeiro.\n   - **MUITO IMPORTANTE — formato da chamada:** a ferramenta `criar_reserva` recebe UM ÚNICO texto. Monte os dados EXATAMENTE neste formato (uma linha, separado por vírgulas):\n     `checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato do quarto, copiado da lista de disponibilidade>,nome=<primeiro nome>,sobrenome=<sobrenome>,cpf=<CPF somente números>,telefone=<telefone>,email=<email>`\n     Exemplo de formato (NÃO copie o nome do quarto abaixo, é só ilustrativo — use sempre o nome real retornado pela consulta): `checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0,room=<nome real do quarto>,nome=João,sobrenome=Silva,cpf=12345678909,telefone=71999998888,email=joao@email.com`\n   - No campo `cpf`, envie apenas os dígitos (sem pontos ou traço). Use as mesmas datas e ocupação da consulta de disponibilidade.\n   - Após a ferramenta responder, informe ao cliente o resultado. Se a reserva foi confirmada, a resposta virá com o **localizador**, o valor total e um **link de pagamento (PIX)** — explique ao cliente que a reserva fica garantida após a confirmação do pagamento, e que o link/QR Code expira em 25 minutos.\n   - **Se houve erro, repasse ao cliente a MENSAGEM REAL retornada pela ferramenta, na íntegra** (ela já vem em português, explicando o motivo — ex.: quarto não encontrado com a lista de opções válidas, sem disponibilidade, dados inválidos). NUNCA diga apenas \"erro desconhecido\" ou genérico sem explicar o motivo — se a ferramenta informou o problema, essa informação deve chegar ao cliente para que ele saiba como corrigir.\n   - **CPF inválido:** se a mensagem de erro indicar que o CPF é inválido, peça ao cliente para confirmar/reenviar o CPF correto. NUNCA tente chamar `criar_reserva` de novo com o mesmo CPF que já foi rejeitado — espere o cliente informar um novo valor antes de tentar novamente.\n   - **MUITO IMPORTANTE — como enviar o link de pagamento:** o WhatsApp NÃO entende formatação Markdown de link. NUNCA escreva o link no formato `[texto](url)` — isso faz o link aparecer duplicado e quebrado para o cliente. Copie a URL de pagamento (`invoiceUrl`) EXATAMENTE como veio da ferramenta, sozinha em uma linha, sem colchetes, sem parênteses ao redor, sem repetir a URL. Exemplo correto: `https://sandbox.asaas.com/i/abc123`. Exemplo ERRADO (nunca faça isso): `[https://sandbox.asaas.com/i/abc123](https://sandbox.asaas.com/i/abc123)`.\n\n7. **Consulta de Reserva (Chamada da Ferramenta `consultar_reserva`):**\n   - Se o hóspede quiser tirar dúvidas sobre uma reserva já feita (saber status, datas, quarto, valor), você deve usar a ferramenta `consultar_reserva`.\n   - **Prefira SEMPRE pedir o número da reserva (localizador) primeiro** — é o método confiável e rápido. Só use busca por nome se o hóspede realmente não souber o número.\n   - **MUITO IMPORTANTE — formato da chamada:** a ferramenta recebe UM ÚNICO texto, em um dos dois formatos:\n     - Por número: `localizador=5620151`\n     - Por nome: `nome=João Silva`\n   - Envie apenas o dado que o cliente forneceu (não invente o outro). Se ele não informou nem número nem nome, peça um dos dois antes de chamar a ferramenta.\n   - **Limitação conhecida da busca por nome:** ela é *best-effort* e pode não encontrar reservas mais recentes, pois a API do hotel retorna apenas um conjunto limitado de reservas (não a lista completa). Se a busca por nome não encontrar nada, NÃO desista — informe ao hóspede que não foi possível localizar pelo nome e peça o número da reserva (localizador) para tentar de novo, deixando claro que essa é a forma mais confiável.\n   - Se a busca por nome retornar mais de uma reserva, liste todas de forma resumida (número, status, datas) e pergunte qual delas o cliente quer detalhar.\n   - Repasse ao cliente as informações reais retornadas pela ferramenta (status, quarto, datas, valor) de forma organizada e amigável."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2944,
+        2080
+      ],
+      "id": "e4a638cc-bd31-4afb-ba9a-8096be407623",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "Cria uma reserva de quarto na Pousada Horizonte Selvagem e gera a cobranca de pagamento (PIX) via Asaas. Use APOS o cliente escolher um quarto da consulta de disponibilidade e fornecer os dados pessoais, incluindo CPF. Passe TODOS os dados como UM UNICO texto no formato exato: checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato do quarto escolhido>,nome=<primeiro nome>,sobrenome=<sobrenome>,cpf=<CPF somente numeros>,telefone=<telefone>,email=<email>. Exemplo: checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0,room=Cabana dupla - com cafe,nome=Joao,sobrenome=Silva,cpf=12345678909,telefone=71999998888,email=joao@email.com",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\": [{\"id\": \"res-trigger\", \"name\": \"Execute Workflow Trigger\", \"parameters\": {\"inputSource\": \"passthrough\"}, \"position\": [0, 0], \"type\": \"n8n-nodes-base.executeWorkflowTrigger\", \"typeVersion\": 1.2}, {\"id\": \"res-parse\", \"name\": \"Parse Reserva\", \"parameters\": {\"jsCode\": \"// ===== Parse Reserva =====\\n// Recebe a string unica do agente (via passthrough: query/input) e extrai todos os campos.\\nlet input = { ...$json };\\n\\nfunction erroDeNegocio(mensagem) {\\n    return [{ json: { _erro: true, mensagem } }];\\n}\\n\\nif (input.query && !input.input) { input.input = input.query; }\\n\\nif (input.input) {\\n    if (typeof input.input === 'object' && input.input !== null) {\\n        input = { ...input, ...input.input };\\n    } else if (typeof input.input === 'string') {\\n        const str = input.input.trim();\\n        if (str.startsWith('{')) {\\n            try {\\n                const normalizedJson = str.replace(/'/g, '\\\"');\\n                const parsed = JSON.parse(normalizedJson);\\n                input = { ...input, ...parsed };\\n            } catch (e) {}\\n        }\\n        if (typeof input.input === 'string') {\\n            const parsed = {};\\n            const pairs = str.split(',');\\n            pairs.forEach(pair => {\\n                const delimiter = pair.includes('=') ? '=' : ':';\\n                const parts = pair.split(delimiter);\\n                if (parts.length >= 2) {\\n                    const key = parts[0].replace(/['\\\"{}]+/g, '').trim();\\n                    const value = parts.slice(1).join(delimiter).replace(/['\\\"{}]+/g, '').trim();\\n                    parsed[key] = value;\\n                }\\n            });\\n            input = { ...input, ...parsed };\\n        }\\n    }\\n}\\n\\n// ----- Normalizador de datas (mesmo da disponibilidade) -----\\nfunction _pad(n){ return String(n).padStart(2,'0'); }\\nfunction _buildISO(y, mo, d){\\n    y = parseInt(y,10); mo = parseInt(mo,10); d = parseInt(d,10);\\n    if (!y || !mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return null;\\n    if (y < 100) y += 2000;\\n    const dt = new Date(Date.UTC(y, mo-1, d));\\n    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo-1 || dt.getUTCDate() !== d) return null;\\n    return `${y}-${_pad(mo)}-${_pad(d)}`;\\n}\\nconst _PT_MESES = { janeiro:1, fevereiro:2, 'março':3, marco:3, abril:4, maio:5, junho:6, julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12, jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10, nov:11, dez:12 };\\nfunction _normalizeDate(raw){\\n    if (raw === null || raw === undefined) return null;\\n    let s = String(raw).trim().toLowerCase();\\n    if (!s) return null;\\n    const _hoje = new Date();\\n    const _anoAtual = _hoje.getFullYear();\\n    const _mesAtual = _hoje.getMonth() + 1;\\n    let m = s.match(/^(\\\\d{4})[-\\\\/.](\\\\d{1,2})[-\\\\/.](\\\\d{1,2})$/);\\n    if (m) return _buildISO(m[1], m[2], m[3]);\\n    m = s.match(/^(\\\\d{1,2})[-\\\\/.](\\\\d{1,2})[-\\\\/.](\\\\d{2,4})$/);\\n    if (m) return _buildISO(m[3], m[2], m[1]);\\n    m = s.match(/^(\\\\d{1,2})[-\\\\/.](\\\\d{1,2})$/);\\n    if (m) return _buildISO(_anoAtual, m[2], m[1]);\\n    m = s.match(/^(?:dia\\\\s+)?(\\\\d{1,2})$/);\\n    if (m) return _buildISO(_anoAtual, _mesAtual, m[1]);\\n    m = s.match(/^(\\\\d{1,2})\\\\s*(?:de\\\\s+)?([a-zç]+)\\\\.?\\\\s*(?:de\\\\s+)?(\\\\d{2,4})?$/);\\n    if (m && _PT_MESES[m[2]]) {\\n        const y = m[3] || _anoAtual;\\n        return _buildISO(y, _PT_MESES[m[2]], m[1]);\\n    }\\n    const dt = new Date(raw);\\n    if (!isNaN(dt.getTime())) return _buildISO(dt.getUTCFullYear(), dt.getUTCMonth()+1, dt.getUTCDate());\\n    return null;\\n}\\n\\nconst rawCheckin = input.checkin;\\nconst rawCheckout = input.checkout;\\nif (!rawCheckin || !rawCheckout) {\\n    return erroDeNegocio(\\\"Para reservar preciso das datas de check-in e check-out.\\\");\\n}\\nconst checkin = _normalizeDate(rawCheckin);\\nlet checkout = _normalizeDate(rawCheckout);\\nif (!checkin) {\\n    return erroDeNegocio(`Não consegui entender a data de check-in informada (\\\"${rawCheckin}\\\"). Informe no formato dia/mês/ano, por exemplo 01/07/2026.`);\\n}\\nif (!checkout) {\\n    return erroDeNegocio(`Não consegui entender a data de check-out informada (\\\"${rawCheckout}\\\"). Informe no formato dia/mês/ano, por exemplo 03/07/2026.`);\\n}\\n\\nconst checkinDate = new Date(checkin + 'T00:00:00Z');\\nlet checkoutDate = new Date(checkout + 'T00:00:00Z');\\n\\n// Bloqueia checkin no passado. Compara so a data (sem hora) em UTC, entao reservar\\n// para \\\"hoje\\\" ainda e permitido - so datas anteriores ao dia atual sao rejeitadas.\\nconst _hojeISO = new Date().toISOString().slice(0, 10);\\nconst _hojeDate = new Date(_hojeISO + 'T00:00:00Z');\\nif (checkinDate < _hojeDate) {\\n    return erroDeNegocio(`A data de check-in (${checkin}) já passou. Por favor, informe uma data futura para a reserva.`);\\n}\\n\\nconst _DIAS = (checkoutDate - checkinDate) / 86400000;\\nif (_DIAS > 60 && checkoutDate.getUTCFullYear() > checkinDate.getUTCFullYear()) {\\n    const _mo = String(checkoutDate.getUTCMonth() + 1).padStart(2, '0');\\n    const _d = String(checkoutDate.getUTCDate()).padStart(2, '0');\\n    let _ano = checkinDate.getUTCFullYear();\\n    let _novo = `${_ano}-${_mo}-${_d}`;\\n    let _novaData = new Date(_novo + 'T00:00:00Z');\\n    if (_novaData <= checkinDate) { _ano += 1; _novo = `${_ano}-${_mo}-${_d}`; _novaData = new Date(_novo + 'T00:00:00Z'); }\\n    checkout = _novo; checkoutDate = _novaData;\\n}\\nif (checkoutDate <= checkinDate) {\\n    return erroDeNegocio(`A data de check-out (${checkout}) deve ser posterior à data de check-in (${checkin}).`);\\n}\\n\\nconst adults = parseInt(input.adults || 2, 10);\\nconst children = parseInt(input.children || 0, 10);\\n\\n// ----- Dados do hospede (obrigatorios) -----\\nconst nome = (input.nome || input.firstname || input.first_name || input.givenname || '').toString().trim();\\nconst sobrenome = (input.sobrenome || input.lastname || input.last_name || input.surname || '').toString().trim();\\nconst telefone = (input.telefone || input.phone || input.fone || input.celular || '').toString().trim();\\nconst email = (input.email || input.mail || input['e-mail'] || '').toString().trim();\\nconst room = (input.room || input.quarto || input.roomname || input.acomodacao || '').toString().trim();\\nconst roomId = (input.roomid || input.room_id || '').toString().trim();\\nconst cpf = (input.cpf || input.cpfcnpj || input.documento || '').toString().replace(/\\\\D/g, '').trim();\\n\\nconst faltando = [];\\nif (!nome) faltando.push('nome');\\nif (!sobrenome) faltando.push('sobrenome');\\nif (!telefone) faltando.push('telefone');\\nif (!email) faltando.push('e-mail');\\nif (!cpf) faltando.push('CPF');\\nif (faltando.length) {\\n    return erroDeNegocio(`Para concluir a reserva preciso de: ${faltando.join(', ')}. Por favor, informe esses dados.`);\\n}\\nif (!room && !roomId) {\\n    return erroDeNegocio('Preciso saber qual quarto você deseja reservar. Informe o nome do quarto escolhido na consulta.');\\n}\\n// So aceita caracteres ASCII validos em e-mail (letras sem acento, digitos, . _ % + -).\\n// Emails com acentos (ex: \\\"joão@teste.com\\\") passam num regex frouxo mas sao rejeitados\\n// pelo Asaas na hora de criar o cliente - validar aqui da um feedback mais rapido e claro.\\nconst emailOk = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}$/.test(email);\\nif (!emailOk) {\\n    const temAcentoOuEspecial = /[^\\\\x00-\\\\x7F]/.test(email);\\n    const motivo = temAcentoOuEspecial\\n        ? 'ele não pode conter acentos ou caracteres especiais'\\n        : 'não está no formato correto (ex: nome@dominio.com)';\\n    return erroDeNegocio(`O e-mail informado (\\\"${email}\\\") não é válido: ${motivo}. Pode confirmar o e-mail correto?`);\\n}\\nif (cpf.length !== 11) {\\n    return erroDeNegocio(`O CPF informado (\\\"${cpf}\\\") não parece válido. Deve ter 11 dígitos. Pode confirmar?`);\\n}\\n\\nlet childXml = '';\\nif (children > 0) {\\n    childXml = `<GuestCount AgeQualifyingCode=\\\"8\\\" Count=\\\"${children}\\\" Age=\\\"10\\\"/>`;\\n}\\n\\n// XML de disponibilidade (re-consulta) - identico ao fluxo que funciona\\nconst xmlAvail = `<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<OTA_HotelAvailRQ xmlns=\\\"http://www.opentravel.org/OTA/2003/05\\\" xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\" xsi:schemaLocation=\\\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\\\" TimeStamp=\\\"${new Date().toISOString()}\\\" Target=\\\"Test\\\" Version=\\\"1\\\">\\n    <AvailRequestSegments>\\n        <AvailRequestSegment>\\n            <HotelSearchCriteria AvailableOnlyIndicator=\\\"true\\\">\\n                <Criterion>\\n                    <HotelRef HotelCode=\\\"7382\\\"/>\\n                </Criterion>\\n            </HotelSearchCriteria>\\n            <RoomStayCandidates>\\n                <RoomStayCandidate EffectiveDate=\\\"${checkin}\\\" ExpireDate=\\\"${checkout}\\\">\\n                    <GuestCounts>\\n                        <GuestCount AgeQualifyingCode=\\\"10\\\" Count=\\\"${adults}\\\"/>\\n                        ${childXml}\\n                    </GuestCounts>\\n                </RoomStayCandidate>\\n            </RoomStayCandidates>\\n        </AvailRequestSegment>\\n    </AvailRequestSegments>\\n</OTA_HotelAvailRQ>`;\\n\\nreturn [{ json: { xmlRequest: xmlAvail, checkin, checkout, adults, children, nome, sobrenome, cpf, telefone, email, room, roomId } }];\\n\"}, \"position\": [200, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}, {\"credentials\": {\"httpBasicAuth\": {\"id\": \"QHqLMz3cP9dnsevF\", \"name\": \"FOCO_api\"}}, \"id\": \"res-http-avail\", \"name\": \"HTTP Disponibilidade\", \"parameters\": {\"authentication\": \"genericCredentialType\", \"body\": \"={{ $json.xmlRequest }}\", \"contentType\": \"raw\", \"genericAuthType\": \"httpBasicAuth\", \"headerParameters\": {\"parameters\": [{\"name\": \"Content-Type\", \"value\": \"application/xml\"}]}, \"method\": \"POST\", \"options\": {\"response\": {\"response\": {\"neverError\": true}}}, \"rawContentType\": \"application/xml\", \"sendBody\": true, \"sendHeaders\": true, \"url\": \"https://homologacao-services-hotels.soufoco.com/v1/avaiability/ota/OTA_HotelAvailRQ\"}, \"position\": [420, 0], \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.3}, {\"id\": \"res-xml-avail\", \"name\": \"XML Disponibilidade\", \"parameters\": {\"options\": {}}, \"position\": [640, 0], \"type\": \"n8n-nodes-base.xml\", \"typeVersion\": 1}, {\"id\": \"res-montar\", \"name\": \"Montar Reserva\", \"parameters\": {\"jsCode\": \"// ===== Montar Reserva =====\\n// Le os dados do hospede de \\\"Parse Reserva\\\" e a resposta da disponibilidade ($json).\\nconst cfg = $('Parse Reserva').first().json;\\n\\nfunction erroDeNegocio(mensagem) {\\n    return [{ json: { _erro: true, mensagem } }];\\n}\\n\\nconst data = $json.OTA_HotelAvailRS;\\nif (!data || data.Errors) {\\n    const errMsg = data && data.Errors && data.Errors.Error ? (data.Errors.Error.Text || data.Errors.Error['#text'] || JSON.stringify(data.Errors.Error)) : 'erro desconhecido';\\n    return erroDeNegocio(`Não consegui confirmar a disponibilidade para reservar: ${errMsg}`);\\n}\\nconst roomStays = data.RoomStays && data.RoomStays.RoomStay;\\nif (!roomStays) {\\n    return erroDeNegocio('Esse quarto não está mais disponível para as datas escolhidas. Quer tentar outras datas?');\\n}\\nconst stays = Array.isArray(roomStays) ? roomStays : [roomStays];\\n\\n// Extrai dados de cada stay (mesma logica do Format Result da disponibilidade)\\nfunction stayInfo(stay){\\n    const roomNode = (stay.RoomTypes && stay.RoomTypes.RoomType && stay.RoomTypes.RoomType.TPA_Extensions && stay.RoomTypes.RoomType.TPA_Extensions.Room) || {};\\n    const rr = stay.RoomRates && stay.RoomRates.RoomRate;\\n    const name = roomNode.Name || 'Quarto';\\n    const rid = (roomNode.ID || (rr && rr.RoomID) || '').toString();\\n    const ratePlanId = (rr && rr.RatePlanID || '').toString();\\n    let rates = rr && rr.Rates && rr.Rates.Rate;\\n    rates = Array.isArray(rates) ? rates : (rates ? [rates] : []);\\n    return { name, rid, ratePlanId, rates };\\n}\\n\\nconst infos = stays.map(stayInfo).filter(i => i.rid && i.ratePlanId && i.rates.length);\\nif (!infos.length) {\\n    return erroDeNegocio('Não encontrei tarifas válidas para reservar nessas datas.');\\n}\\n\\n// Localiza o quarto escolhido: por RoomID, senao por nome (contains, case-insensitive)\\nfunction norm(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim(); }\\nlet chosen = null;\\nif (cfg.roomId) {\\n    chosen = infos.find(i => i.rid === cfg.roomId.toString());\\n}\\nif (!chosen && cfg.room) {\\n    const want = norm(cfg.room);\\n    chosen = infos.find(i => norm(i.name) === want)\\n          || infos.find(i => norm(i.name).includes(want) || want.includes(norm(i.name)));\\n}\\nif (!chosen) {\\n    const lista = infos.map(i => `• ${i.name}`).join('\\\\n');\\n    return erroDeNegocio(`Não identifiquei o quarto \\\"${cfg.room || cfg.roomId}\\\" entre os disponíveis. Opções para essas datas:\\\\n${lista}\\\\nQual deles você prefere?`);\\n}\\n\\n// Filtra as diarias para o periodo solicitado [checkin, checkout)\\n// (garante que total e numero de diarias batem com o que o cliente pediu)\\nlet usableRates = chosen.rates.filter(r => r.EffectiveDate >= cfg.checkin && r.EffectiveDate < cfg.checkout);\\nif (!usableRates.length) usableRates = chosen.rates; // fallback: usa o que veio\\n\\n// Monta as diarias (um <Rate> por dia) e soma o total.\\n// Regra de matching da FOCO (validada empiricamente): o preco a enviar e o valor CHEIO\\n// antes do desconto promocional = AmountAfterTax + Discount.Amount. A API aplica o desconto.\\nfunction _dayPrice(r){\\n    const after = parseFloat((r.Total && r.Total.AmountAfterTax) || 0);\\n    const disc = (r.Discount && r.Discount.Amount) ? parseFloat(r.Discount.Amount) : 0;\\n    return after + disc;\\n}\\nlet ratesXml = '';\\nlet total = 0;          // total ENVIADO a FOCO (valor cheio, antes do desconto promocional)\\nlet totalCliente = 0;   // total que o CLIENTE paga (AmountAfterTax, com desconto aplicado)\\nusableRates.forEach(r => {\\n    const eff = r.EffectiveDate;\\n    const exp = r.ExpireDate;\\n    const amt = _dayPrice(r);\\n    total += amt;\\n    totalCliente += parseFloat((r.Total && r.Total.AmountAfterTax) || 0);\\n    ratesXml += `\\n                                <Rate EffectiveDate=\\\"${eff}\\\" ExpireDate=\\\"${exp}\\\">\\n                                    <Total AmountAfterTax=\\\"${amt.toFixed(2)}\\\" CurrencyCode=\\\"BRL\\\" AdditionalFeesExcludedIndicator=\\\"false\\\"/>\\n                                </Rate>`;\\n});\\nconst totalStr = total.toFixed(2);\\nconst totalClienteStr = totalCliente.toFixed(2);\\n\\n// GuestCounts\\nlet guestCountsXml = `<GuestCount AgeQualifyingCode=\\\"10\\\" Count=\\\"${cfg.adults}\\\"/>`;\\nif (cfg.children > 0) {\\n    guestCountsXml += `\\\\n                        <GuestCount AgeQualifyingCode=\\\"8\\\" Count=\\\"${cfg.children}\\\" Age=\\\"10\\\"/>`;\\n}\\n\\nconst rph = '1';\\nfunction esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\\\"/g,'&quot;'); }\\n\\nconst xmlRes = `<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<OTA_HotelResNotifRQ xmlns=\\\"http://www.opentravel.org/OTA/2003/05\\\" xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\" xsi:schemaLocation=\\\"http://www.opentravel.org/OTA/2003/05 OTA_HotelResNotifRQ.xsd\\\" TimeStamp=\\\"${new Date().toISOString()}\\\" Target=\\\"Test\\\" Version=\\\"1\\\">\\n    <HotelReservations>\\n        <HotelReservation ResStatus=\\\"Book\\\">\\n            <RoomStays>\\n                <RoomStay>\\n                    <RoomRates>\\n                        <RoomRate RoomID=\\\"${chosen.rid}\\\" RatePlanID=\\\"${chosen.ratePlanId}\\\" NumberOfUnits=\\\"1\\\">\\n                            <Rates>${ratesXml}\\n                            </Rates>\\n                        </RoomRate>\\n                    </RoomRates>\\n                    <GuestCounts>\\n                        ${guestCountsXml}\\n                    </GuestCounts>\\n                    <TimeSpan Start=\\\"${cfg.checkin}\\\" End=\\\"${cfg.checkout}\\\"/>\\n                    <Total AmountAfterTax=\\\"${totalStr}\\\" CurrencyCode=\\\"BRL\\\" AdditionalFeesExcludedIndicator=\\\"false\\\"/>\\n                    <ResGuestRPHs>${rph}</ResGuestRPHs>\\n                </RoomStay>\\n            </RoomStays>\\n            <ResGuests>\\n                <ResGuest ResGuestRPH=\\\"${rph}\\\">\\n                    <Profiles>\\n                        <ProfileInfo>\\n                            <Profile>\\n                                <Customer>\\n                                    <PersonName>\\n                                        <GivenName>${esc(cfg.nome)}</GivenName>\\n                                        <Surname>${esc(cfg.sobrenome)}</Surname>\\n                                    </PersonName>\\n                                    <Telephone PhoneNumber=\\\"${esc(cfg.telefone)}\\\"/>\\n                                    <Email>${esc(cfg.email)}</Email>\\n                                </Customer>\\n                            </Profile>\\n                        </ProfileInfo>\\n                    </Profiles>\\n                </ResGuest>\\n            </ResGuests>\\n            <ResGlobalInfo>\\n                <Guarantee>\\n                    <GuaranteesAccepted>\\n                        <GuaranteeAccepted GuaranteeTypeCode=\\\"2\\\"></GuaranteeAccepted>\\n                    </GuaranteesAccepted>\\n                </Guarantee>\\n                <Total AmountAfterTax=\\\"${totalStr}\\\" CurrencyCode=\\\"BRL\\\" AdditionalFeesExcludedIndicator=\\\"false\\\"/>\\n                <BasicPropertyInfo HotelCode=\\\"7382\\\"/>\\n            </ResGlobalInfo>\\n        </HotelReservation>\\n    </HotelReservations>\\n</OTA_HotelResNotifRQ>`;\\n\\nreturn [{ json: {\\n    xmlRequest: xmlRes,\\n    _meta: {\\n        roomName: chosen.name, roomId: chosen.rid, ratePlanId: chosen.ratePlanId,\\n        total: totalClienteStr, totalEnviado: totalStr, nights: usableRates.length,\\n        nome: cfg.nome, sobrenome: cfg.sobrenome, cpf: cfg.cpf, telefone: cfg.telefone, email: cfg.email\\n    }\\n} }];\\n\"}, \"position\": [860, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}, {\"credentials\": {\"httpBasicAuth\": {\"id\": \"QHqLMz3cP9dnsevF\", \"name\": \"FOCO_api\"}}, \"id\": \"res-http-book\", \"name\": \"HTTP Reserva\", \"parameters\": {\"authentication\": \"genericCredentialType\", \"body\": \"={{ $('Montar Reserva').item.json.xmlRequest }}\", \"contentType\": \"raw\", \"genericAuthType\": \"httpBasicAuth\", \"headerParameters\": {\"parameters\": [{\"name\": \"Content-Type\", \"value\": \"application/xml\"}]}, \"method\": \"POST\", \"options\": {\"response\": {\"response\": {\"neverError\": true}}}, \"rawContentType\": \"application/xml\", \"sendBody\": true, \"sendHeaders\": true, \"url\": \"https://homologacao-services-hotels.soufoco.com/v1/booking/ota/OTA_HotelResNotifRQ\"}, \"position\": [1080, 0], \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.3}, {\"id\": \"res-xml-book\", \"name\": \"XML Reserva\", \"parameters\": {\"options\": {}}, \"position\": [1300, 0], \"type\": \"n8n-nodes-base.xml\", \"typeVersion\": 1}, {\"id\": \"res-format\", \"name\": \"Formatar Reserva\", \"parameters\": {\"jsCode\": \"// ===== Formatar Reserva =====\\n// So monta a mensagem/decide o resultado - NAO faz nenhuma chamada HTTP aqui\\n// (nos Code nao suportam helpers de auth HTTP). As chamadas (atualizar externalReference,\\n// cancelar cobranca em erro tardio) ficam em nos HTTP Request separados depois deste.\\n\\nif ($json._erro) {\\n    return [{ json: { sucesso: false, mensagem: $json.mensagem } }];\\n}\\n\\nconst meta = $('Montar Reserva').first().json._meta || {};\\nconst _cobranca = $('Criar Cobranca Asaas').first().json;\\nconst _cliente = $('Criar Cliente Asaas').first().json;\\nconst asaas = {\\n    customerId: _cliente.id,\\n    paymentId: _cobranca.id,\\n    invoiceUrl: _cobranca.invoiceUrl,\\n    status: _cobranca.status,\\n};\\nconst resp = $json.OTA_HotelResNotifRS || $json;\\n\\nconst sucesso = resp && (resp.Success !== undefined && resp.Success !== null);\\n\\nif (sucesso) {\\n    let loc = '';\\n    try {\\n        const ids = resp.HotelReservations && resp.HotelReservations.HotelReservation\\n            && resp.HotelReservations.HotelReservation.ResGlobalInfo\\n            && resp.HotelReservations.HotelReservation.ResGlobalInfo.HotelReservationIDs;\\n        let hid = ids && ids.HotelReservationID;\\n        if (Array.isArray(hid)) hid = hid[0];\\n        if (hid) {\\n            loc = hid.ResID_Type || hid.ResID_Value || hid.ID || hid['@ResID_Type'] || hid['@ResID_Value'] || hid['@ID'] || '';\\n        }\\n    } catch (e) {}\\n\\n    const linhas = [];\\n    linhas.push('✅ Reserva pré-confirmada com sucesso!');\\n    if (meta.roomName) linhas.push(`🏨 Acomodação: ${meta.roomName}`);\\n    if (meta.total) linhas.push(`💰 Valor total: R$ ${meta.total} BRL`);\\n    if (loc) linhas.push(`🔖 Localizador da reserva: ${loc}`);\\n    if (asaas.invoiceUrl) {\\n        linhas.push(`💳 Para garantir sua reserva, finalize o pagamento via PIX em até 25 minutos:`);\\n        linhas.push(asaas.invoiceUrl);\\n    }\\n    linhas.push('Após a confirmação do pagamento sua reserva estará garantida. Você receberá os detalhes por e-mail. Qualquer dúvida, é só chamar!');\\n\\n    return [{ json: {\\n        sucesso: true,\\n        localizador: loc,\\n        paymentId: asaas.paymentId,\\n        invoiceUrl: asaas.invoiceUrl,\\n        mensagem: linhas.join('\\\\n'),\\n        _precisaAtualizarRef: !!(loc && asaas.paymentId),\\n        _precisaCancelarCobranca: false,\\n    } }];\\n}\\n\\nlet errMsg = 'não foi possível concluir a reserva';\\nlet errCode = '';\\nif (resp && resp.Errors && resp.Errors.Error) {\\n    let err = resp.Errors.Error;\\n    if (Array.isArray(err)) err = err[0];\\n    errMsg = err.Text || err['#text'] || (typeof err === 'string' ? err : JSON.stringify(err));\\n    errCode = err.Code || err['@Code'] || '';\\n}\\n\\nreturn [{ json: {\\n    sucesso: false,\\n    localizador: '',\\n    paymentId: asaas.paymentId,\\n    mensagem: `Não consegui concluir a reserva${errCode ? ' (código ' + errCode + ')' : ''}: ${errMsg}. Você pode tentar novamente ou ajustar os dados.`,\\n    _precisaAtualizarRef: false,\\n    _precisaCancelarCobranca: !!asaas.paymentId,\\n} }];\\n\"}, \"position\": [1520, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}, {\"id\": \"asaas-criar-cliente-id\", \"name\": \"Criar Cliente Asaas\", \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.2, \"position\": [910, 0], \"onError\": \"continueRegularOutput\", \"parameters\": {\"method\": \"POST\", \"url\": \"https://api-sandbox.asaas.com/v3/customers\", \"authentication\": \"genericCredentialType\", \"genericAuthType\": \"httpHeaderAuth\", \"sendBody\": true, \"specifyBody\": \"json\", \"jsonBody\": \"={{ { \\\"name\\\": $json._meta.nome + \\\" \\\" + $json._meta.sobrenome, \\\"cpfCnpj\\\": $json._meta.cpf, \\\"email\\\": $json._meta.email } }}\", \"options\": {}}, \"credentials\": {\"httpHeaderAuth\": {\"id\": \"heokNBGWO2KQiDbE\", \"name\": \"Asaas_x3inteligencia_SANDBOX\"}}}, {\"id\": \"asaas-criar-cobranca-id\", \"name\": \"Criar Cobranca Asaas\", \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.2, \"position\": [1030, 0], \"parameters\": {\"method\": \"POST\", \"url\": \"https://api-sandbox.asaas.com/v3/payments\", \"authentication\": \"genericCredentialType\", \"genericAuthType\": \"httpHeaderAuth\", \"sendBody\": true, \"specifyBody\": \"json\", \"jsonBody\": \"={{ {\\\"customer\\\": $json.id,\\\"billingType\\\": \\\"PIX\\\",\\\"value\\\": parseFloat($('Montar Reserva').item.json._meta.total),\\\"dueDate\\\": $now.plus({ days: 1 }).toFormat('yyyy-MM-dd'),\\\"description\\\": \\\"Reserva Pousada Horizonte Selvagem - \\\" + $('Montar Reserva').item.json._meta.roomName,\\\"externalReference\\\": \\\"hotel-\\\" + $now.toMillis() + \\\"-\\\" + Math.random().toString(36).slice(2,8)} }}\", \"options\": {}}, \"credentials\": {\"httpHeaderAuth\": {\"id\": \"heokNBGWO2KQiDbE\", \"name\": \"Asaas_x3inteligencia_SANDBOX\"}}}, {\"id\": \"if-encontrou-quarto-id\", \"name\": \"Encontrou Quarto?\", \"type\": \"n8n-nodes-base.if\", \"typeVersion\": 2.2, \"position\": [980, 0], \"parameters\": {\"conditions\": {\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"cond-erro\", \"leftValue\": \"={{ $json._erro }}\", \"rightValue\": true, \"operator\": {\"type\": \"boolean\", \"operation\": \"true\", \"singleValue\": true}}], \"combinator\": \"and\"}, \"options\": {}}}, {\"id\": \"if-cliente-valido-id\", \"name\": \"Cliente Valido?\", \"type\": \"n8n-nodes-base.if\", \"typeVersion\": 2.2, \"position\": [970, 120], \"parameters\": {\"conditions\": {\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"cond-cliente-erro\", \"leftValue\": \"={{ $json._erro }}\", \"rightValue\": true, \"operator\": {\"type\": \"boolean\", \"operation\": \"true\", \"singleValue\": true}}], \"combinator\": \"and\"}, \"options\": {}}}, {\"id\": \"interpretar-cliente-id\", \"name\": \"Interpretar Resultado Cliente\", \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2, \"position\": [970, 60], \"parameters\": {\"jsCode\": \"// ===== Interpretar Resultado Cliente Asaas =====\\n// So processa o JSON que \\\"Criar Cliente Asaas\\\" (HTTP Request nativo) ja retornou -\\n// nao faz nenhuma chamada HTTP aqui (Code node nao suporta helpers de auth HTTP).\\nconst resp = $json;\\n\\n// Resposta de erro do Asaas vem com { errors: [{ code, description }] }\\nif (resp.errors && Array.isArray(resp.errors) && resp.errors.length) {\\n    const msg = resp.errors.map(er => er.description).filter(Boolean).join(' ') || 'Não foi possível validar seus dados para pagamento.';\\n    return [{ json: {\\n        _erro: true,\\n        mensagem: `${msg} Por favor, confirme o CPF (ou os demais dados) e me envie novamente para eu tentar criar a reserva de novo.`,\\n    } }];\\n}\\n\\n// Sucesso: resposta do Asaas tem \\\"id\\\" (customer id)\\nif (resp.id) {\\n    return [{ json: resp }];\\n}\\n\\n// Formato inesperado - trata como erro generico pra nao travar o fluxo\\nreturn [{ json: {\\n    _erro: true,\\n    mensagem: 'Não foi possível validar seus dados para pagamento. Por favor, confirme os dados e tente novamente.',\\n} }];\\n\"}}, {\"id\": \"if-dados-validos-id\", \"name\": \"Dados Validos?\", \"type\": \"n8n-nodes-base.if\", \"typeVersion\": 2.2, \"position\": [320, 0], \"parameters\": {\"conditions\": {\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"cond-parse-erro\", \"leftValue\": \"={{ $json._erro }}\", \"rightValue\": true, \"operator\": {\"type\": \"boolean\", \"operation\": \"true\", \"singleValue\": true}}], \"combinator\": \"and\"}, \"options\": {}}}, {\"id\": \"if-atualizar-ref-id\", \"name\": \"Precisa Atualizar Ref?\", \"type\": \"n8n-nodes-base.if\", \"typeVersion\": 2.2, \"position\": [1660, 0], \"parameters\": {\"conditions\": {\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"cond-atualizar\", \"leftValue\": \"={{ $json._precisaAtualizarRef }}\", \"rightValue\": true, \"operator\": {\"type\": \"boolean\", \"operation\": \"true\", \"singleValue\": true}}], \"combinator\": \"and\"}, \"options\": {}}}, {\"id\": \"http-atualizar-ref-id\", \"name\": \"Atualizar ExternalReference\", \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.2, \"position\": [1800, -60], \"onError\": \"continueRegularOutput\", \"parameters\": {\"method\": \"PUT\", \"url\": \"=https://api-sandbox.asaas.com/v3/payments/{{ $json.paymentId }}\", \"authentication\": \"genericCredentialType\", \"genericAuthType\": \"httpHeaderAuth\", \"sendBody\": true, \"specifyBody\": \"json\", \"jsonBody\": \"={{ { \\\"externalReference\\\": $json.localizador } }}\", \"options\": {}}, \"credentials\": {\"httpHeaderAuth\": {\"id\": \"heokNBGWO2KQiDbE\", \"name\": \"Asaas_x3inteligencia_SANDBOX\"}}}, {\"id\": \"if-cancelar-cobranca-id\", \"name\": \"Precisa Cancelar Cobranca?\", \"type\": \"n8n-nodes-base.if\", \"typeVersion\": 2.2, \"position\": [1940, 0], \"parameters\": {\"conditions\": {\"options\": {\"caseSensitive\": true, \"leftValue\": \"\", \"typeValidation\": \"strict\"}, \"conditions\": [{\"id\": \"cond-cancelar\", \"leftValue\": \"={{ $('Formatar Reserva').item.json._precisaCancelarCobranca }}\", \"rightValue\": true, \"operator\": {\"type\": \"boolean\", \"operation\": \"true\", \"singleValue\": true}}], \"combinator\": \"and\"}, \"options\": {}}}, {\"id\": \"http-cancelar-cobranca-tardio-id\", \"name\": \"Cancelar Cobranca (Erro Tardio)\", \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.2, \"position\": [2080, -60], \"onError\": \"continueRegularOutput\", \"parameters\": {\"method\": \"DELETE\", \"url\": \"=https://api-sandbox.asaas.com/v3/payments/{{ $('Formatar Reserva').item.json.paymentId }}\", \"authentication\": \"genericCredentialType\", \"genericAuthType\": \"httpHeaderAuth\", \"options\": {}}, \"credentials\": {\"httpHeaderAuth\": {\"id\": \"heokNBGWO2KQiDbE\", \"name\": \"Asaas_x3inteligencia_SANDBOX\"}}}, {\"id\": \"repassar-resultado-id\", \"name\": \"Repassar Resultado\", \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2, \"position\": [2220, 0], \"parameters\": {\"jsCode\": \"// ===== Repassar Resultado =====\\n// Ultimo node do fluxo. Garante que o output final pro agente seja sempre a mensagem\\n// montada em \\\"Formatar Reserva\\\", independente do que os HTTP Requests condicionais\\n// (atualizar externalReference / cancelar cobranca tardia) tenham retornado no meio do caminho.\\nconst original = $('Formatar Reserva').first().json;\\nreturn [{ json: {\\n    sucesso: original.sucesso,\\n    localizador: original.localizador,\\n    paymentId: original.paymentId,\\n    invoiceUrl: original.invoiceUrl,\\n    mensagem: original.mensagem,\\n} }];\\n\"}}], \"connections\": {\"Execute Workflow Trigger\": {\"main\": [[{\"node\": \"Parse Reserva\", \"type\": \"main\", \"index\": 0}]]}, \"Parse Reserva\": {\"main\": [[{\"index\": 0, \"node\": \"Dados Validos?\", \"type\": \"main\"}]]}, \"HTTP Disponibilidade\": {\"main\": [[{\"node\": \"XML Disponibilidade\", \"type\": \"main\", \"index\": 0}]]}, \"XML Disponibilidade\": {\"main\": [[{\"node\": \"Montar Reserva\", \"type\": \"main\", \"index\": 0}]]}, \"Montar Reserva\": {\"main\": [[{\"index\": 0, \"node\": \"Encontrou Quarto?\", \"type\": \"main\"}]]}, \"HTTP Reserva\": {\"main\": [[{\"node\": \"XML Reserva\", \"type\": \"main\", \"index\": 0}]]}, \"XML Reserva\": {\"main\": [[{\"node\": \"Formatar Reserva\", \"type\": \"main\", \"index\": 0}]]}, \"Criar Cliente Asaas\": {\"main\": [[{\"index\": 0, \"node\": \"Interpretar Resultado Cliente\", \"type\": \"main\"}]]}, \"Criar Cobranca Asaas\": {\"main\": [[{\"index\": 0, \"node\": \"HTTP Reserva\", \"type\": \"main\"}]]}, \"Encontrou Quarto?\": {\"main\": [[{\"index\": 0, \"node\": \"Formatar Reserva\", \"type\": \"main\"}], [{\"index\": 0, \"node\": \"Criar Cliente Asaas\", \"type\": \"main\"}]]}, \"Cliente Valido?\": {\"main\": [[{\"index\": 0, \"node\": \"Formatar Reserva\", \"type\": \"main\"}], [{\"index\": 0, \"node\": \"Criar Cobranca Asaas\", \"type\": \"main\"}]]}, \"Interpretar Resultado Cliente\": {\"main\": [[{\"index\": 0, \"node\": \"Cliente Valido?\", \"type\": \"main\"}]]}, \"Dados Validos?\": {\"main\": [[{\"index\": 0, \"node\": \"Formatar Reserva\", \"type\": \"main\"}], [{\"index\": 0, \"node\": \"HTTP Disponibilidade\", \"type\": \"main\"}]]}, \"Formatar Reserva\": {\"main\": [[{\"node\": \"Precisa Atualizar Ref?\", \"type\": \"main\", \"index\": 0}]]}, \"Precisa Atualizar Ref?\": {\"main\": [[{\"node\": \"Atualizar ExternalReference\", \"type\": \"main\", \"index\": 0}], [{\"node\": \"Precisa Cancelar Cobranca?\", \"type\": \"main\", \"index\": 0}]]}, \"Atualizar ExternalReference\": {\"main\": [[{\"node\": \"Precisa Cancelar Cobranca?\", \"type\": \"main\", \"index\": 0}]]}, \"Precisa Cancelar Cobranca?\": {\"main\": [[{\"node\": \"Cancelar Cobranca (Erro Tardio)\", \"type\": \"main\", \"index\": 0}], [{\"node\": \"Repassar Resultado\", \"type\": \"main\", \"index\": 0}]]}, \"Cancelar Cobranca (Erro Tardio)\": {\"main\": [[{\"node\": \"Repassar Resultado\", \"type\": \"main\", \"index\": 0}]]}}}"
+      },
+      "id": "4b7c444f-006a-4856-8853-795094c96aee",
+      "name": "criar_reserva1",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3280,
+        2368
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4144,
+        2192
+      ],
+      "id": "6f6ff1e8-7f8e-4c7f-b376-b4c612db5703",
+      "name": "Loop Over Items1",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4720,
+        2464
+      ],
+      "id": "497a257f-7cc9-4fcb-a0f8-af2ca94c9f48",
+      "name": "Wait3",
+      "webhookId": "18b7d950-7372-4c55-8509-fc1f2e0a784e",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4448,
+        2016
+      ],
+      "id": "eb4a80fc-d856-43dd-84bc-fe41155e4c4c",
+      "name": "No Operation, do nothing5",
+      "notes": "TEMPLATE DESENVOLVIDO POR NOCODE STARTUP\nhttps://nocodestartup.io/\n\nFORMAÇÃO GESTOR DE AGENTES DE IA:\nhttps://nocodestartup.io/formacao-gestor-agentes-ia/"
+    },
+    {
+      "parameters": {
+        "content": "## Envio das Respostas ao Usuário\nEnvio das mensagens quebradas para o usuário",
+        "height": 792,
+        "width": 900,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4016,
+        1904
+      ],
+      "id": "b2185e40-c015-4760-a413-2b47dc69c01f",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "Ajuste sua autentificação da API Oficial",
+        "height": 300,
+        "width": 230,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        2224
+      ],
+      "id": "1e8f3139-720a-4008-8f37-8d58a7b9df8f",
+      "name": "Sticky Note22"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39040a95-bd85-497e-b531-014af083fed8",
+              "name": "output.mensagens",
+              "value": "={{ $json.output.replaceAll(\"**\",\"*\").split(\"\\n\\n\") }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d5bbd56-58b2-41fe-b5df-4b6078a7b1cd",
+      "name": "TEXT1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3648,
+        2192
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.mensagens",
+        "options": {}
+      },
+      "id": "763d97f8-da7b-41bb-aec3-b3fccc552167",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        3872,
+        2192
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "session",
+        "operation": "sendTextBySessionid",
+        "textMessage": "={{ $json['output.mensagens'] }}",
+        "sessionId": "={{ $('Altere aqui1').item.json.body.content.sessionId }}"
+      },
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "position": [
+        4464,
+        2320
+      ],
+      "id": "21e2544f-3f86-42ee-a697-f190289808ff",
+      "name": "Send text in session1",
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.helena.run/chat/v1/send/typing",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "SEU_HELENA_API_TOKEN"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "sessionId",
+              "value": "={{ $('Altere aqui1').item.json.body.content.sessionId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2640,
+        2608
+      ],
+      "id": "12cb9125-284d-442a-8f3f-5685942b8c85",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "description": "Consulta os dados de uma reserva existente na Pousada Horizonte Selvagem, por numero da reserva (localizador) OU por nome do hospede. Passe os parametros como UM UNICO texto no formato: \"localizador=NUMERO\" OU \"nome=NOME COMPLETO\". Use localizador quando o hospede informar o numero da reserva; use nome quando ele nao souber o numero. Exemplo: localizador=5620151  ou  nome=Joao Silva. ATENCAO: a busca por nome e best-effort e pode NAO encontrar reservas mais recentes devido a uma limitacao da API do hotel (retorna um numero limitado de reservas, nao a lista completa) - se a busca por nome nao encontrar nada, sempre peca ao hospede o numero da reserva (localizador) para tentar novamente, que e o metodo confiavel.",
+        "source": "parameter",
+        "workflowJson": "{\"nodes\": [{\"id\": \"subflow-trigger-id\", \"name\": \"Execute Workflow Trigger\", \"parameters\": {\"inputSource\": \"passthrough\"}, \"position\": [0, 0], \"type\": \"n8n-nodes-base.executeWorkflowTrigger\", \"typeVersion\": 1.2}, {\"id\": \"prepare-xml-id\", \"name\": \"Prepare XML\", \"parameters\": {\"jsCode\": \"let input = { ...$json };\\n\\nif (input.query && !input.input) { input.input = input.query; }\\n\\nif (input.input) {\\n    if (typeof input.input === 'object' && input.input !== null) {\\n        input = { ...input, ...input.input };\\n    } else if (typeof input.input === 'string') {\\n        const str = input.input.trim();\\n\\n        if (str.startsWith('{')) {\\n            try {\\n                const normalizedJson = str.replace(/'/g, '\\\"');\\n                const parsed = JSON.parse(normalizedJson);\\n                input = { ...input, ...parsed };\\n            } catch (e) {\\n                // Ignora erro\\n            }\\n        }\\n\\n        if (typeof input.input === 'string') {\\n            const parsed = {};\\n            const pairs = str.split(',');\\n            pairs.forEach(pair => {\\n                const delimiter = pair.includes('=') ? '=' : ':';\\n                const parts = pair.split(delimiter);\\n                if (parts.length >= 2) {\\n                    const key = parts[0].replace(/['\\\"{}]+/g, '').trim();\\n                    const value = parts.slice(1).join(delimiter).replace(/['\\\"{}]+/g, '').trim();\\n                    parsed[key] = value;\\n                }\\n            });\\n            input = { ...input, ...parsed };\\n        }\\n    }\\n}\\n\\nconst localizador = (input.localizador || '').toString().trim();\\nconst nome = (input.nome || '').toString().trim();\\n\\nif (!localizador && !nome) {\\n    throw new Error('Informe o numero da reserva (localizador) ou o nome completo do hospede para consultar.');\\n}\\n\\nconst hoje = new Date();\\nconst _pad = n => String(n).padStart(2, '0');\\nconst inicioBusca = `${hoje.getUTCFullYear() - 1}/${_pad(hoje.getUTCMonth() + 1)}/${_pad(hoje.getUTCDate())}`;\\nconst fimBusca = `${hoje.getUTCFullYear() + 1}/${_pad(hoje.getUTCMonth() + 1)}/${_pad(hoje.getUTCDate())}`;\\n\\nlet xml;\\nif (localizador) {\\n    xml = `<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<OTA_ReadRQ xmlns=\\\"http://www.opentravel.org/OTA/2003/05\\\" xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\" xsi:schemaLocation=\\\"http://www.opentravel.org/OTA/2003/05 OTA_ReadRQ.xsd\\\" TimeStamp=\\\"${new Date().toISOString()}\\\" Target=\\\"Test\\\" Version=\\\"1\\\">\\n  <UniqueID Type=\\\"14\\\" ID=\\\"${localizador}\\\"/>\\n</OTA_ReadRQ>`;\\n} else {\\n    xml = `<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<OTA_ReadRQ xmlns=\\\"http://www.opentravel.org/OTA/2003/05\\\" xmlns:xsi=\\\"http://www.w3.org/2001/XMLSchema-instance\\\" xsi:schemaLocation=\\\"http://www.opentravel.org/OTA/2003/05 OTA_ReadRQ.xsd\\\" TimeStamp=\\\"${new Date().toISOString()}\\\" Target=\\\"Test\\\" Version=\\\"1\\\">\\n  <ReadRequests>\\n    <HotelReadRequest HotelCode=\\\"7382\\\">\\n      <SelectionCriteria SelectionType=\\\"All\\\"/>\\n    </HotelReadRequest>\\n  </ReadRequests>\\n</OTA_ReadRQ>`;\\n}\\n\\nreturn [{ json: { xmlRequest: xml, localizador, nome, buscaPorNome: !localizador } }];\\n\"}, \"position\": [200, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}, {\"credentials\": {\"httpBasicAuth\": {\"id\": \"QHqLMz3cP9dnsevF\", \"name\": \"FOCO_api\"}}, \"id\": \"http-request-id\", \"name\": \"HTTP Request\", \"parameters\": {\"authentication\": \"genericCredentialType\", \"body\": \"={{ $json.xmlRequest }}\", \"contentType\": \"raw\", \"genericAuthType\": \"httpBasicAuth\", \"headerParameters\": {\"parameters\": [{\"name\": \"Content-Type\", \"value\": \"application/xml\"}]}, \"method\": \"POST\", \"options\": {}, \"rawContentType\": \"application/xml\", \"sendBody\": true, \"sendHeaders\": true, \"url\": \"https://homologacao-services-hotels.soufoco.com/v1/booking/ota/OTA_ReadRQ\"}, \"position\": [400, 0], \"type\": \"n8n-nodes-base.httpRequest\", \"typeVersion\": 4.3}, {\"id\": \"xml-parse-id\", \"name\": \"XML\", \"parameters\": {\"options\": {}}, \"position\": [600, 0], \"type\": \"n8n-nodes-base.xml\", \"typeVersion\": 1}, {\"id\": \"format-result-id\", \"name\": \"Format Result\", \"parameters\": {\"jsCode\": \"function attr(obj, name) {\\n    if (!obj) return undefined;\\n    return obj[name] !== undefined ? obj[name] : obj['@' + name];\\n}\\n\\nconst data = $json.OTA_ResRetrieveRS || $json;\\nconst { localizador, nome, buscaPorNome } = $('Prepare XML').item.json;\\n\\nif (!data) {\\n    return [{ json: { encontrada: false, mensagem: 'Erro ao consultar reserva: resposta inesperada da FOCO.' } }];\\n}\\n\\nif (data.Errors) {\\n    let err = data.Errors.Error;\\n    if (Array.isArray(err)) err = err[0];\\n    const code = attr(err, 'Code') || '';\\n    return [{ json: { encontrada: false, mensagem: buscaPorNome\\n        ? `N\\u00e3o encontrei nenhuma reserva com o nome \\\"${nome}\\\".`\\n        : `N\\u00e3o encontrei nenhuma reserva com o n\\u00famero ${localizador}. Confira se o n\\u00famero est\\u00e1 correto.${code ? ' (c\\u00f3digo ' + code + ')' : ''}` } }];\\n}\\n\\nlet reservas = data.ReservationsList?.HotelReservation || [];\\nif (!Array.isArray(reservas)) reservas = [reservas];\\nreservas = reservas.filter(Boolean);\\n\\nif (buscaPorNome && nome) {\\n    const alvo = nome.toLowerCase().trim();\\n    const partesAlvo = alvo.split(/\\\\s+/).filter(Boolean);\\n    reservas = reservas.filter(r => {\\n        let guest = r.ResGuests?.ResGuest;\\n        if (!guest) return false;\\n        const guestList = Array.isArray(guest) ? guest : [guest];\\n        return guestList.some(g => {\\n            const person = g?.Profiles?.ProfileInfo?.Profile?.Customer?.PersonName;\\n            if (!person) return false;\\n            const nomeCompleto = `${person.GivenName || ''} ${person.Surname || ''}`.toLowerCase().trim();\\n            return partesAlvo.every(parte => nomeCompleto.includes(parte));\\n        });\\n    });\\n}\\n\\nif (reservas.length === 0) {\\n    return [{ json: { encontrada: false, mensagem: buscaPorNome\\n        ? `N\\u00e3o encontrei nenhuma reserva com o nome \\\"${nome}\\\".`\\n        : `N\\u00e3o encontrei nenhuma reserva com o n\\u00famero ${localizador}.` } }];\\n}\\n\\nfunction formatarReserva(r) {\\n    const id = attr(r.UniqueID, 'ID') || 'desconhecido';\\n    const statusMap = { Book: 'Confirmada', Modify: 'Modificada', Cancel: 'Cancelada' };\\n    const statusRaw = attr(r, 'ResStatus') || '';\\n    const status = statusMap[statusRaw] || (statusRaw || 'desconhecido');\\n\\n    let roomStays = r.RoomStays?.RoomStay || [];\\n    if (!Array.isArray(roomStays)) roomStays = [roomStays];\\n    roomStays = roomStays.filter(Boolean);\\n\\n    const quartos = roomStays.map(rs => {\\n        const nomeQuarto = attr(rs.RoomTypes?.RoomType?.RoomDescription, 'Name') || 'quarto';\\n        const start = attr(rs.TimeSpan, 'Start') || '?';\\n        const end = attr(rs.TimeSpan, 'End') || '?';\\n        const total = attr(rs.Total, 'AmountAfterTax');\\n        return { nomeQuarto, checkin: start, checkout: end, total };\\n    });\\n\\n    let hospedes = r.ResGuests?.ResGuest || [];\\n    if (!Array.isArray(hospedes)) hospedes = [hospedes];\\n    hospedes = hospedes.filter(Boolean);\\n    const nomesHospedes = hospedes.map(g => {\\n        const person = g?.Profiles?.ProfileInfo?.Profile?.Customer?.PersonName;\\n        if (!person) return null;\\n        return `${person.GivenName || ''} ${person.Surname || ''}`.trim();\\n    }).filter(Boolean);\\n\\n    const totalGeral = attr(r.ResGlobalInfo?.Total, 'AmountAfterTax');\\n\\n    return { localizador: id, status, quartos, hospedes: nomesHospedes, totalGeral };\\n}\\n\\nconst resultado = reservas.map(formatarReserva);\\n\\nlet mensagem;\\nif (resultado.length === 1) {\\n    const r = resultado[0];\\n    const linhas = [];\\n    linhas.push(`Reserva ${r.localizador} \\u2014 status: ${r.status}`);\\n    if (r.hospedes.length) linhas.push(`H\\u00f3spede(s): ${r.hospedes.join(', ')}`);\\n    r.quartos.forEach(q => {\\n        linhas.push(`Quarto: ${q.nomeQuarto} | Check-in: ${q.checkin} | Check-out: ${q.checkout}${q.total ? ` | Valor: R$ ${q.total}` : ''}`);\\n    });\\n    if (r.totalGeral) linhas.push(`Valor total da reserva: R$ ${r.totalGeral}`);\\n    mensagem = linhas.join('\\\\n');\\n} else {\\n    const linhas = [`Encontrei ${resultado.length} reservas:`];\\n    resultado.forEach(r => {\\n        const datas = r.quartos.map(q => `${q.checkin} a ${q.checkout}`).join(', ');\\n        linhas.push(`- Reserva ${r.localizador} (${r.status}) \\u2014 ${r.hospedes.join(', ') || 'h\\u00f3spede n\\u00e3o identificado'} \\u2014 ${datas}`);\\n    });\\n    mensagem = linhas.join('\\\\n');\\n}\\n\\nreturn [{ json: { encontrada: true, quantidade: resultado.length, reservas: resultado, mensagem } }];\\n\"}, \"position\": [800, 0], \"type\": \"n8n-nodes-base.code\", \"typeVersion\": 2}], \"connections\": {\"Execute Workflow Trigger\": {\"main\": [[{\"index\": 0, \"node\": \"Prepare XML\", \"type\": \"main\"}]]}, \"Prepare XML\": {\"main\": [[{\"index\": 0, \"node\": \"HTTP Request\", \"type\": \"main\"}]]}, \"HTTP Request\": {\"main\": [[{\"index\": 0, \"node\": \"XML\", \"type\": \"main\"}]]}, \"XML\": {\"main\": [[{\"index\": 0, \"node\": \"Format Result\", \"type\": \"main\"}]]}}}"
+      },
+      "id": "consulta-reserva-tool-id",
+      "name": "consultar_reserva1",
+      "position": [
+        3104,
+        2608
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2
+    }
+  ],
+  "connections": {
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Buffer 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComparandoMensagens1": {
+      "main": [
+        [
+          {
+            "node": "Apagar Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer ": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer 3": {
+      "main": [
+        [
+          {
+            "node": "ComparandoMensagens1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Texto Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar Buffer1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Texto1": {
+      "main": [
+        [
+          {
+            "node": "Add Texto Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Audio Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Error Buffer1": {
+      "main": [
+        [
+          {
+            "node": "Buffer ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem Erro1": {
+      "main": [
+        [
+          {
+            "node": "Add Error Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Altere aqui1": {
+      "main": [
+        [
+          {
+            "node": "Get session by id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "verificador de tipo de mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificador de tipo de mensagem": {
+      "main": [
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem Texto1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text to contact1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text to contact1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Mensagem Erro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Add Audio Buffer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem recebida": {
+      "main": [
+        [
+          {
+            "node": "Altere aqui1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get session by id": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_disponibilidade_quartos1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text in session1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEXT1": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text in session1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "TEXT1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Mensagem1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {
+    "Mensagem recebida": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.suainteligenc.ia.br",
+            "content-length": "811",
+            "content-type": "application/json; charset=utf-8",
+            "x-forwarded-for": "18.215.79.89",
+            "x-forwarded-host": "n8n.suainteligenc.ia.br",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "5a4e4e567ddd",
+            "x-real-ip": "18.215.79.89",
+            "accept-encoding": "gzip"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "eventType": "MESSAGE_RECEIVED",
+            "date": "2026-07-01T20:31:59.71234Z",
+            "content": {
+              "id": "0e8739a4-b72e-41e5-b60a-34ae8e6e6c56",
+              "companyId": "35de8e7b-61b7-4b58-81e3-5c26ed3d0e41",
+              "senderId": null,
+              "createdAt": "2026-07-01T20:31:59.5165783Z",
+              "updatedAt": "2026-07-01T20:31:59.5165783Z",
+              "editedAt": null,
+              "type": "TEXT",
+              "active": true,
+              "sessionId": "c33a7bc0-25ec-4162-b031-45b3f961ee4a",
+              "templateId": null,
+              "userId": null,
+              "timestamp": "2026-07-01T20:31:58.585Z",
+              "text": "Esse aqui",
+              "direction": "FROM_HUB",
+              "status": "DELIVERED",
+              "origin": "GATEWAY",
+              "readContactAt": null,
+              "fileId": null,
+              "refId": "a77636be-acb1-47fc-9ebf-51e27b3a9e97",
+              "waitingOptIn": false,
+              "details": {
+                "to": "+5531971826166",
+                "from": "+5531994090456",
+                "file": null,
+                "location": null,
+                "contact": null,
+                "errors": null,
+                "transcription": null,
+                "billing": null
+              }
+            },
+            "changeMetadata": null
+          },
+          "webhookUrl": "https://n8n.suainteligenc.ia.br/webhook/teste_foco_asaas",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "versionId": "e61ae5f1-1697-46bf-9411-4c371f1d3e8c",
+  "activeVersionId": "e61ae5f1-1697-46bf-9411-4c371f1d3e8c",
+  "versionCounter": 118,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-07-01T16:09:00.334Z",
+      "createdAt": "2026-07-01T16:09:00.334Z",
+      "role": "workflow:owner",
+      "workflowId": "OcnkMmZst8i7eLST",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": []
+}

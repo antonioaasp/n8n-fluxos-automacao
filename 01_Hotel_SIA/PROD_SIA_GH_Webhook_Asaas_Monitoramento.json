@@ -1,0 +1,824 @@
+{
+  "updatedAt": "2026-08-27T20:21:18.048Z",
+  "createdAt": "2026-07-01T15:16:34.729Z",
+  "id": "-qRw_w5m5_liUXDnUxiGX",
+  "name": "PROD_SIA_GH - Webhook Asaas Monitoramento",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "ef2e1c0d-5884-4a91-9796-6d495a8682d1",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "sandbox_asaas_teste",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "86346bfa-202f-466a-8a7b-778845a6832b"
+    },
+    {
+      "id": "b2f3d4e5-1234-4a91-9796-6d495a8682d2",
+      "name": "Payload Recebido",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "event",
+              "type": "string",
+              "value": "={{ $json.body.event }}"
+            },
+            {
+              "id": "a2",
+              "name": "payment",
+              "type": "object",
+              "value": "={{ $json.body.payment }}"
+            },
+            {
+              "id": "a3",
+              "name": "rawBody",
+              "type": "object",
+              "value": "={{ $json.body }}"
+            },
+            {
+              "id": "a4",
+              "name": "headers",
+              "type": "object",
+              "value": "={{ $json.headers }}"
+            },
+            {
+              "id": "a5",
+              "name": "inicioMonitoramento",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        224,
+        0
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "c3e4f5a6-1234-4a91-9796-6d495a8682d3",
+      "name": "Respond to Webhook",
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "json",
+        "responseBody": "={ \"received\": true }"
+      },
+      "position": [
+        448,
+        -128
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4
+    },
+    {
+      "id": "d1e2f3a4-1234-4a91-9796-6d495a8682d4",
+      "name": "É PAYMENT_CREATED?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.event }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "PAYMENT_CREATED"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        448,
+        144
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e2f3a4b5-1234-4a91-9796-6d495a8682d5",
+      "name": "Aguardar 5 minutos",
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "position": [
+        672,
+        144
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "f1a2b3c4-1234-4a91-9796-6d495a8682e1"
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "f3a4b5c6-1234-4a91-9796-6d495a8682f1",
+      "name": "Consultar Status Cobranca",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {},
+        "url": "=https://api-sandbox.asaas.com/v3/payments/{{ $('Payload Recebido').item.json.payment.id }}"
+      },
+      "position": [
+        880,
+        144
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "avaliar-status-id",
+      "name": "Avaliar Status do Pagamento",
+      "parameters": {
+        "jsCode": "// ===== Avaliar Status do Pagamento =====\n// Decide entre 3 caminhos: Pago (fatura), Expirado (cancela, >=25min sem pagar),\n// ou Continuar Aguardando (ainda dentro dos 25min, volta pro loop de 5 em 5 min).\n// Status considerados \"pago\" na Asaas: CONFIRMED, RECEIVED, RECEIVED_IN_CASH\nconst cobranca = $json;\nconst inicio = new Date($('Payload Recebido').item.json.inicioMonitoramento);\nconst agora = new Date();\nconst minutosDecorridos = (agora - inicio) / 60000;\n\nconst status = cobranca.status;\nconst statusPagos = ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'];\nconst pago = statusPagos.includes(status);\nconst expirou = minutosDecorridos >= 25;\n\nlet caminho;\nif (pago) {\n    caminho = 'Pago';\n} else if (expirou) {\n    caminho = 'Expirado';\n} else {\n    caminho = 'ContinuarAguardando';\n}\n\n// Extrair sessionId\nlet sessionId = '';\nif (cobranca.description) {\n    const m = cobranca.description.match(/session[:\\s=]+([a-zA-Z0-9_-]+)/i);\n    if (m) sessionId = m[1];\n}\nif (!sessionId && cobranca.externalReference && cobranca.externalReference.includes('#')) {\n    sessionId = cobranca.externalReference.split('#')[1];\n}\nif (!sessionId) {\n    const rawPayload = $('Payload Recebido').item.json.payment;\n    if (rawPayload && rawPayload.description) {\n        const m = rawPayload.description.match(/session[:\\s=]+([a-zA-Z0-9_-]+)/i);\n        if (m) sessionId = m[1];\n    }\n}\n\nreturn [{ json: { ...cobranca, _minutosDecorridos: minutosDecorridos, _caminho: caminho, _sessionId: sessionId } }];\n"
+      },
+      "position": [
+        1104,
+        144
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "a4b5c6d7-1234-4a91-9796-6d495a68201",
+      "name": "Qual Caminho?",
+      "parameters": {
+        "options": {
+          "fallbackOutput": "none"
+        },
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r1",
+                    "leftValue": "={{ $json._caminho }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "Pago"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "Pago",
+              "renameOutput": true
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r2",
+                    "leftValue": "={{ $json._caminho }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "Expirado"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "Expirado",
+              "renameOutput": true
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r3",
+                    "leftValue": "={{ $json._caminho }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "ContinuarAguardando"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                }
+              },
+              "outputKey": "ContinuarAguardando",
+              "renameOutput": true
+            }
+          ]
+        }
+      },
+      "position": [
+        1328,
+        144
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "heokNBGWO2KQiDbE",
+          "name": "Asaas_x3inteligencia_SANDBOX"
+        }
+      },
+      "id": "b5c6d7e8-1234-4a91-9796-6d495a68202",
+      "name": "Cancelar Cobranca Expirada",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "DELETE",
+        "options": {},
+        "url": "=https://api-sandbox.asaas.com/v3/payments/{{ $('Payload Recebido').item.json.payment.id }}"
+      },
+      "position": [
+        1552,
+        48
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "c6d7e8f9-1234-4a91-9796-6d495a68203",
+      "name": "Aguardar Mais 5 Min",
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "position": [
+        1552,
+        260
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "a1b2c3d4-1234-4a91-9796-6d495a68e02"
+    },
+    {
+      "id": "d7e8f9a0-1234-4a91-9796-6d495a68204",
+      "name": "Preparar Cancelamento FOCO",
+      "parameters": {
+        "jsCode": "// ===== Cancelar Reserva FOCO (se aplicavel) =====\nconst cobranca = $('Consultar Status Cobranca').item.json;\nconst rawRef = cobranca.externalReference || '';\nconst ref = rawRef.split('#')[0];\n\nconst ehTentativaSemReserva = /^hotel-\\d+-[a-z0-9]+$/.test(ref);\n\nif (!ref || ehTentativaSemReserva) {\n    return [{ json: { canceladoNaFoco: false, motivo: 'sem localizador FOCO associado', externalReference: rawRef, localizador: ref } }];\n}\n\nconst xmlCancel = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_CancelRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_CancelRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\" CancelType=\"Book\">\n\t<UniqueID ID=\"${ref}\" Type=\"14\"/>\n</OTA_CancelRQ>`;\n\nreturn [{ json: { xmlRequest: xmlCancel, localizador: ref, externalReference: rawRef } }];\n"
+      },
+      "position": [
+        1776,
+        48
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "e8f9a0b1-1234-4a91-9796-6d495a68205",
+      "name": "Tem Localizador FOCO?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond3",
+              "leftValue": "={{ $json.xmlRequest }}",
+              "operator": {
+                "operation": "notEquals",
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        1984,
+        48
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "EIpm5065rKjYksFk",
+          "name": "FOCO_API_PROD"
+        }
+      },
+      "id": "f9a0b1c2-1234-4a91-9796-6d495a68206",
+      "name": "HTTP Cancelar Reserva FOCO",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {},
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://api.soufoco.com.br/v1/booking/ota/OTA_CancelRQ"
+      },
+      "position": [
+        2208,
+        -16
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a0b1c2d3-1234-4a91-9796-6d495a68207",
+      "name": "XML Cancelamento FOCO",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        2432,
+        -16
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "prep-msg-cancel-wts",
+      "name": "Preparar Mensagem Cancelamento WTS",
+      "parameters": {
+        "jsCode": "const cobranca = $('Consultar Status Cobranca').first().json;\nconst payload = $('Payload Recebido').first().json;\n\nlet sessionId = cobranca._sessionId || '';\nif (!sessionId && cobranca.description) {\n    const m = cobranca.description.match(/session[:\\s=]+([a-zA-Z0-9_-]+)/i);\n    if (m) sessionId = m[1];\n}\nif (!sessionId && cobranca.externalReference && cobranca.externalReference.includes('#')) {\n    sessionId = cobranca.externalReference.split('#')[1];\n}\nif (!sessionId && payload.payment && payload.payment.description) {\n    const m = payload.payment.description.match(/session[:\\s=]+([a-zA-Z0-9_-]+)/i);\n    if (m) sessionId = m[1];\n}\n\nconst hotel = (cobranca.description || '').includes('Hostel') ? 'History Hostel' : 'Pouso History';\nconst textoMensagem = `⚠️ *Aviso sobre sua pré-reserva*\n\nIdentificamos que o pagamento via PIX da sua pré-reserva no *${hotel}* não foi concluído no prazo de 25 minutos.\n\nPor isso, a pré-reserva foi cancelada e a acomodação foi liberada no sistema.\n\nCaso ainda deseje se hospedar conosco, basta enviar uma nova mensagem que ajudamos você com uma nova consulta e reserva! 😊`;\n\nreturn [{\n    json: {\n        sessionId: sessionId,\n        textMessage: textoMensagem,\n        temSessionId: !!sessionId\n    }\n}];\n"
+      },
+      "position": [
+        2656,
+        48
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "tem-session-id-check",
+      "name": "Tem Session ID?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-sess",
+              "leftValue": "={{ $json.sessionId }}",
+              "operator": {
+                "operation": "notEquals",
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        2880,
+        48
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      },
+      "id": "wts-send-cancel-msg",
+      "name": "Enviar Mensagem WTS Cancelamento",
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "sendTextBySessionid",
+        "resource": "session",
+        "sessionId": "={{ $json.sessionId }}",
+        "textMessage": "={{ $json.textMessage }}"
+      },
+      "position": [
+        3104,
+        48
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1
+    },
+    {
+      "id": "b1a2c3d4-5678-4a91-9796-faturado0001",
+      "name": "Preparar Faturamento FOCO",
+      "parameters": {
+        "jsCode": "// ===== Preparar Faturamento FOCO (se aplicavel) =====\nconst cobranca = $('Consultar Status Cobranca').item.json;\nconst rawRef = cobranca.externalReference || '';\nconst ref = rawRef.split('#')[0];\nconst valor = cobranca.value;\n\nconst ehTentativaSemReserva = /^hotel-\\d+-[a-z0-9]+$/.test(ref);\n\nif (!ref || ehTentativaSemReserva) {\n    return [{ json: { faturadoNaFoco: false, motivo: 'sem localizador FOCO associado', externalReference: rawRef, localizador: ref } }];\n}\n\nconst xmlModify = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelResModifyRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelResModifyRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\">\n    <HotelResModifies>\n        <HotelResModify ResStatus=\"Modify\">\n            <UniqueID Type=\"14\" ID=\"${ref}\"/>\n            <ResGlobalInfo>\n                <DepositPayments>\n                    <GuaranteePayment PaymentCode=\"46\">\n                        <AmountPercent Amount=\"${valor}\"/>\n                    </GuaranteePayment>\n                </DepositPayments>\n                <BasicPropertyInfo HotelCode=\"7218\"/>\n            </ResGlobalInfo>\n            <TPA_Extensions>\n                <FocoStatus Status=\"2\"/>\n            </TPA_Extensions>\n        </HotelResModify>\n    </HotelResModifies>\n</OTA_HotelResModifyRQ>`;\n\nreturn [{ json: { xmlRequest: xmlModify, localizador: ref, externalReference: rawRef } }];\n"
+      },
+      "position": [
+        1552,
+        400
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c2b3d4e5-5678-4a91-9796-faturado0002",
+      "name": "Tem Localizador FOCO (Faturar)?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "condfat1",
+              "leftValue": "={{ $json.xmlRequest }}",
+              "operator": {
+                "operation": "notEquals",
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        1776,
+        400
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "EIpm5065rKjYksFk",
+          "name": "FOCO_API_PROD"
+        }
+      },
+      "id": "d3c4e5f6-5678-4a91-9796-faturado0003",
+      "name": "HTTP Faturar Reserva FOCO",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "PUT",
+        "options": {},
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://api.soufoco.com.br/v1/booking/ota/OTA_HotelResModifyRQ"
+      },
+      "position": [
+        2000,
+        400
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "e4d5f6a7-5678-4a91-9796-faturado0004",
+      "name": "XML Faturamento FOCO",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        2224,
+        400
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Aguardar 5 minutos": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Consultar Status Cobranca",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Aguardar Mais 5 Min": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Consultar Status Cobranca",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Avaliar Status do Pagamento": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Qual Caminho?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Cancelar Cobranca Expirada": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Preparar Cancelamento FOCO",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Consultar Status Cobranca": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Avaliar Status do Pagamento",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP Cancelar Reserva FOCO": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML Cancelamento FOCO",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP Faturar Reserva FOCO": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML Faturamento FOCO",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Payload Recebido": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond to Webhook",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "É PAYMENT_CREATED?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Preparar Cancelamento FOCO": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Tem Localizador FOCO?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Preparar Faturamento FOCO": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Tem Localizador FOCO (Faturar)?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Preparar Mensagem Cancelamento WTS": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Tem Session ID?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Qual Caminho?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Preparar Faturamento FOCO",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cancelar Cobranca Expirada",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Aguardar Mais 5 Min",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Tem Localizador FOCO (Faturar)?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP Faturar Reserva FOCO",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Tem Localizador FOCO?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP Cancelar Reserva FOCO",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Preparar Mensagem Cancelamento WTS",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Tem Session ID?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enviar Mensagem WTS Cancelamento",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Payload Recebido",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML Cancelamento FOCO": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Preparar Mensagem Cancelamento WTS",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "É PAYMENT_CREATED?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Aguardar 5 minutos",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "1d8955b4-e6ba-4295-8f62-f4dc6e198da3",
+  "activeVersionId": "1d8955b4-e6ba-4295-8f62-f4dc6e198da3",
+  "versionCounter": 65,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-07-01T15:16:34.750Z",
+      "createdAt": "2026-07-01T15:16:34.750Z",
+      "role": "workflow:owner",
+      "workflowId": "-qRw_w5m5_liUXDnUxiGX",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-08-21T16:36:25.044Z",
+      "createdAt": "2026-08-21T16:36:25.044Z",
+      "id": "i6AS2lYvuq1c7dRl",
+      "name": "SIA-GH-PROD"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Gerador de Contrato VIP",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gerar-contrato",
+        "options": {}
+      },
+      "id": "b3e02047-920f-485a-8b83-6ccddf8e9123",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        820,
+        460
+      ],
+      "webhookId": "34deebbe-0081-42e1-8c49-eb7d14d9b4b0"
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f0a597a7-36e2-45e0-b6f1-a1e0dc450fa2",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

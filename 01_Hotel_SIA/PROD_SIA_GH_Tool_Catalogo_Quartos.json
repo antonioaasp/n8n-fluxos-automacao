@@ -1,0 +1,423 @@
+{
+  "updatedAt": "2026-08-26T19:28:41.213Z",
+  "createdAt": "2026-08-26T19:17:49.517Z",
+  "id": "qvbeNv3AwizhWU2S",
+  "name": "PROD_SIA_GH - Tool Catalogo de Quartos",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "prod-sia-gh-catalogo-quartos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-cat-id",
+      "name": "Webhook_Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "prod-sia-gh-catalogo-quartos-webhook"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "exec-cat-id",
+      "name": "Execute_Workflow_Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extrai body se vier via Webhook HTTP ou repassado pelo AI Agent\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.hotel && !input.hotelCode) {\n            const pairs = str.split(',');\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    input[key] = value;\n                }\n            });\n        }\n    }\n}\n\nconst rawHotel = (input.hotel || input.propriedade || input.hotelCode || input.hotel_code || '').toString().toLowerCase().trim();\n\nlet hotelCode = '4988';\nlet hotelNome = 'History Hostel';\n\nif (rawHotel.includes('pouso') || rawHotel.includes('pousada') || rawHotel === '6187') {\n    hotelCode = '6187';\n    hotelNome = 'Pouso History (History Pousada)';\n} else if (rawHotel.includes('hostel') || rawHotel === '4988') {\n    hotelCode = '4988';\n    hotelNome = 'History Hostel';\n}\n\nconst xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelRoomListRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelRoomListRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\">\n\t<HotelRoomLists>\n\t\t<HotelRoomList HotelCode=\"${hotelCode}\"/>\n\t</HotelRoomLists>\n</OTA_HotelRoomListRQ>`;\n\nreturn [{ json: { xmlRequest: xml, hotelCode, hotelNome } }];"
+      },
+      "id": "prepare-xml-cat-id",
+      "name": "Prepare_XML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services-hotels.focomultimidia.com/v1/hotel/ota/OTA_HotelRoomListRQ",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            },
+            {
+              "name": "Accept",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/xml",
+        "body": "={{ $json.xmlRequest }}",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "id": "http-cat-id",
+      "name": "HTTP_Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "EIpm5065rKjYksFk",
+          "name": "FOCO_API_PROD"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json;\nconst { hotelCode, hotelNome } = $('Prepare_XML').first().json;\n\nfunction fixEncoding(str) {\n  if (!str) return '';\n  try {\n    return decodeURIComponent(escape(str));\n  } catch (e) {\n    return str;\n  }\n}\n\nlet rawData = input.data || input.body || input;\nif (typeof rawData === 'string') {\n  const str = rawData.trim();\n  if (str.startsWith('<?xml') || str.includes('<OTA_HotelRoomListRS')) {\n    const quartos = [];\n    const roomStayRegex = /<RoomStay>([\\s\\S]*?)<\\/RoomStay>/g;\n    let match;\n    let idx = 1;\n    \n    while ((match = roomStayRegex.exec(str)) !== null) {\n      const stayBlock = match[1];\n      const roomIdMatch = stayBlock.match(/RoomID=\"([^\"]+)\"/);\n      const nameMatch = stayBlock.match(/<RoomDescription[^>]*Name=\"([^\"]+)\"/);\n      const textMatch = stayBlock.match(/<Text>([\\s\\S]*?)<\\/Text>/);\n      \n      const roomId = roomIdMatch ? roomIdMatch[1] : `quarto-${idx}`;\n      const roomName = nameMatch ? fixEncoding(nameMatch[1]) : `Quarto ${idx}`;\n      const descricao = textMatch ? fixEncoding(textMatch[1]).trim() : '';\n      \n      quartos.push({\n        numero: idx,\n        roomId,\n        roomName,\n        descricao: descricao || 'Quarto privativo aconchegante com estrutura completa.'\n      });\n      idx++;\n    }\n    \n    let resumo = `🏨 Catálogo de Acomodações — ${hotelNome} (Ouro Preto - MG):\\n\\n`;\n    quartos.forEach(q => {\n      resumo += `• ${q.roomName} (ID: ${q.roomId})\\n  Descrição/Comodidades: ${q.descricao}\\n\\n`;\n    });\n    \n    return [{ json: {\n      sucesso: true,\n      hotelCode,\n      hotelName: hotelNome,\n      totalAcomodacoes: quartos.length,\n      mensagem: resumo,\n      quartos\n    } }];\n  }\n}\n\nreturn [{ json: { sucesso: false, mensagem: `Não foi possível carregar o catálogo de quartos de ${hotelNome} no momento.` } }];"
+      },
+      "id": "format-cat-id",
+      "name": "Format_Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "respond-cat-id",
+      "name": "Respond_to_Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare_XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute_Workflow_Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare_XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare_XML": {
+      "main": [
+        [
+          {
+            "node": "HTTP_Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP_Request": {
+      "main": [
+        [
+          {
+            "node": "Format_Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_Result": {
+      "main": [
+        [
+          {
+            "node": "Respond_to_Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "710b5723-3d98-4410-af4a-7f513066b62b",
+  "activeVersionId": "710b5723-3d98-4410-af4a-7f513066b62b",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-26T19:17:49.523Z",
+      "createdAt": "2026-08-26T19:17:49.523Z",
+      "role": "workflow:owner",
+      "workflowId": "qvbeNv3AwizhWU2S",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": [
+    {
+      "updatedAt": "2026-08-26T14:59:31.854Z",
+      "createdAt": "2026-08-26T14:59:31.854Z",
+      "id": "2AVSPmDzhgB31nN0",
+      "name": "PROD-History_Hostel"
+    },
+    {
+      "updatedAt": "2026-08-26T15:02:11.972Z",
+      "createdAt": "2026-08-26T15:02:11.972Z",
+      "id": "Q7aKIGKSA7NlHz2s",
+      "name": "PROD-Pouso_History"
+    },
+    {
+      "updatedAt": "2026-08-21T16:36:25.044Z",
+      "createdAt": "2026-08-21T16:36:25.044Z",
+      "id": "i6AS2lYvuq1c7dRl",
+      "name": "SIA-GH-PROD"
+    }
+  ],
+  "activeVersion": {
+    "updatedAt": "2026-08-26T19:28:41.214Z",
+    "createdAt": "2026-08-26T19:28:41.214Z",
+    "versionId": "710b5723-3d98-4410-af4a-7f513066b62b",
+    "workflowId": "qvbeNv3AwizhWU2S",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "prod-sia-gh-catalogo-quartos",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "webhook-cat-id",
+        "name": "Webhook_Trigger",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "prod-sia-gh-catalogo-quartos-webhook"
+      },
+      {
+        "parameters": {
+          "inputSource": "passthrough"
+        },
+        "id": "exec-cat-id",
+        "name": "Execute_Workflow_Trigger",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          200
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "// Extrai body se vier via Webhook HTTP ou repassado pelo AI Agent\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.hotel && !input.hotelCode) {\n            const pairs = str.split(',');\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    input[key] = value;\n                }\n            });\n        }\n    }\n}\n\nconst rawHotel = (input.hotel || input.propriedade || input.hotelCode || input.hotel_code || '').toString().toLowerCase().trim();\n\nlet hotelCode = '4988';\nlet hotelNome = 'History Hostel';\n\nif (rawHotel.includes('pouso') || rawHotel.includes('pousada') || rawHotel === '6187') {\n    hotelCode = '6187';\n    hotelNome = 'Pouso History (History Pousada)';\n} else if (rawHotel.includes('hostel') || rawHotel === '4988') {\n    hotelCode = '4988';\n    hotelNome = 'History Hostel';\n}\n\nconst xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelRoomListRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelRoomListRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Production\" Version=\"1\">\n\t<HotelRoomLists>\n\t\t<HotelRoomList HotelCode=\"${hotelCode}\"/>\n\t</HotelRoomLists>\n</OTA_HotelRoomListRQ>`;\n\nreturn [{ json: { xmlRequest: xml, hotelCode, hotelNome } }];"
+        },
+        "id": "prepare-xml-cat-id",
+        "name": "Prepare_XML",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          240,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://services-hotels.focomultimidia.com/v1/hotel/ota/OTA_HotelRoomListRQ",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBasicAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/xml"
+              },
+              {
+                "name": "Accept",
+                "value": "application/xml"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "raw",
+          "rawContentType": "application/xml",
+          "body": "={{ $json.xmlRequest }}",
+          "options": {}
+        },
+        "onError": "continueRegularOutput",
+        "id": "http-cat-id",
+        "name": "HTTP_Request",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.3,
+        "position": [
+          480,
+          0
+        ],
+        "credentials": {
+          "httpBasicAuth": {
+            "id": "EIpm5065rKjYksFk",
+            "name": "FOCO_API_PROD"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const input = $json;\nconst { hotelCode, hotelNome } = $('Prepare_XML').first().json;\n\nfunction fixEncoding(str) {\n  if (!str) return '';\n  try {\n    return decodeURIComponent(escape(str));\n  } catch (e) {\n    return str;\n  }\n}\n\nlet rawData = input.data || input.body || input;\nif (typeof rawData === 'string') {\n  const str = rawData.trim();\n  if (str.startsWith('<?xml') || str.includes('<OTA_HotelRoomListRS')) {\n    const quartos = [];\n    const roomStayRegex = /<RoomStay>([\\s\\S]*?)<\\/RoomStay>/g;\n    let match;\n    let idx = 1;\n    \n    while ((match = roomStayRegex.exec(str)) !== null) {\n      const stayBlock = match[1];\n      const roomIdMatch = stayBlock.match(/RoomID=\"([^\"]+)\"/);\n      const nameMatch = stayBlock.match(/<RoomDescription[^>]*Name=\"([^\"]+)\"/);\n      const textMatch = stayBlock.match(/<Text>([\\s\\S]*?)<\\/Text>/);\n      \n      const roomId = roomIdMatch ? roomIdMatch[1] : `quarto-${idx}`;\n      const roomName = nameMatch ? fixEncoding(nameMatch[1]) : `Quarto ${idx}`;\n      const descricao = textMatch ? fixEncoding(textMatch[1]).trim() : '';\n      \n      quartos.push({\n        numero: idx,\n        roomId,\n        roomName,\n        descricao: descricao || 'Quarto privativo aconchegante com estrutura completa.'\n      });\n      idx++;\n    }\n    \n    let resumo = `🏨 Catálogo de Acomodações — ${hotelNome} (Ouro Preto - MG):\\n\\n`;\n    quartos.forEach(q => {\n      resumo += `• ${q.roomName} (ID: ${q.roomId})\\n  Descrição/Comodidades: ${q.descricao}\\n\\n`;\n    });\n    \n    return [{ json: {\n      sucesso: true,\n      hotelCode,\n      hotelName: hotelNome,\n      totalAcomodacoes: quartos.length,\n      mensagem: resumo,\n      quartos\n    } }];\n  }\n}\n\nreturn [{ json: { sucesso: false, mensagem: `Não foi possível carregar o catálogo de quartos de ${hotelNome} no momento.` } }];"
+        },
+        "id": "format-cat-id",
+        "name": "Format_Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          720,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "firstIncomingItem",
+          "options": {}
+        },
+        "id": "respond-cat-id",
+        "name": "Respond_to_Webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          960,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "Webhook_Trigger": {
+        "main": [
+          [
+            {
+              "node": "Prepare_XML",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execute_Workflow_Trigger": {
+        "main": [
+          [
+            {
+              "node": "Prepare_XML",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare_XML": {
+        "main": [
+          [
+            {
+              "node": "HTTP_Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP_Request": {
+        "main": [
+          [
+            {
+              "node": "Format_Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Format_Result": {
+        "main": [
+          [
+            {
+              "node": "Respond_to_Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Antonio SuaInteligencia",
+    "name": null,
+    "description": null,
+    "autosaved": false,
+    "workflowPublishHistory": [
+      {
+        "createdAt": "2026-08-26T19:28:41.315Z",
+        "id": 1403,
+        "workflowId": "qvbeNv3AwizhWU2S",
+        "versionId": "710b5723-3d98-4410-af4a-7f513066b62b",
+        "event": "activated",
+        "userId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    ]
+  }
+}

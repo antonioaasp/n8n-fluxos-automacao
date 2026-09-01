@@ -1,0 +1,377 @@
+{
+  "name": "Agente Vicentinho — São Thiago Utilidades",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "saothiago-atendimento",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Webhook CRM",
+      "position": [
+        240,
+        304
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "245fc80a-bc87-42c5-a5d8-881c0df793c6",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst data = body.data || body;\nconst remoteJid = data?.key?.remoteJid || body.phone || \"\";\nconst phone = remoteJid.replace(\"@s.whatsapp.net\",\"\").replace(\"@g.us\",\"\");\nif (!phone || phone.trim() === \"\") { return []; }\nconst msg = data?.message || {};\nconst message = msg.conversation || msg.extendedTextMessage?.text || msg.imageMessage?.caption || body.message || \"\";\nconst rawType = (data?.messageType || body.messageType || \"conversation\").toLowerCase();\nconst nonTextTypes = [\"audiovmessage\",\"audiomessage\",\"pttvmessage\",\"imagemessage\",\"videomessage\",\"documentmessage\",\"stickermessage\"];\nconst isNonText = nonTextTypes.some(t => rawType.includes(t.replace(\"message\",\"\")));\nconst contactName = data?.pushName || body.contactName || \"Cliente\";\nconst now = new Date();\nconst brFormatter = new Intl.DateTimeFormat(\"pt-BR\",{timeZone:\"America/Sao_Paulo\",hour:\"2-digit\",minute:\"2-digit\",hour12:false,weekday:\"long\"});\nconst parts = Object.fromEntries(brFormatter.formatToParts(now).map(p=>[p.type,p.value]));\nconst hour = parseInt(parts.hour);\nconst minute = parseInt(parts.minute);\nconst weekdayMap = {\"segunda-feira\":1,\"terca-feira\":2,\"quarta-feira\":3,\"quinta-feira\":4,\"sexta-feira\":5,\"sabado\":6,\"domingo\":0};\nconst dayOfWeek = weekdayMap[parts.weekday?.toLowerCase()] ?? now.getDay();\nreturn [{json:{phone,message,messageType:rawType,isNonText,contactName,sessionId:phone,hour,minute,dayOfWeek}}];"
+      },
+      "id": "node-extract",
+      "name": "Extrair Dados",
+      "position": [
+        464,
+        304
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{...$input.first().json, isOpen: true}}];"
+      },
+      "id": "node-horario",
+      "name": "Verificar Horário",
+      "position": [
+        688,
+        304
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-isopen",
+              "leftValue": "={{ $json.isOpen }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "node-if-horario",
+      "name": "Dentro do Horário?",
+      "position": [
+        912,
+        304
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Verificar Horário').first().json.phone }}",
+        "contextWindowLength": 20
+      },
+      "id": "node-memory",
+      "name": "Window Buffer Memory",
+      "position": [
+        1120,
+        64
+      ],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "options": {},
+        "text": "={{ $json.message }}"
+      },
+      "id": "node-agent",
+      "name": "Vicentinho AI",
+      "position": [
+        1072,
+        208
+      ],
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-transbordo",
+              "leftValue": "={{ $json.output }}",
+              "operator": {
+                "operation": "contains",
+                "type": "string"
+              },
+              "rightValue": "[TRANSBORDO]"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "node-if-transbordo",
+      "name": "Transbordo?",
+      "position": [
+        1344,
+        192
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $input.first().json.output || '';\nconst cleanMessage = output.replace('[TRANSBORDO]', '').trim() || 'Vou acionar alguém da nossa equipe agora. Um segundinho! 😊';\nconst phone = $('Verificar Horário').first().json.phone;\nreturn [{ json: { phone, finalMessage: cleanMessage } }];"
+      },
+      "id": "node-fmt-transbordo",
+      "name": "Formatar Transbordo",
+      "position": [
+        1568,
+        112
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst finalMessage = 'Olá! Obrigado por entrar em contato com a São Thiago Utilidades. 😊\\n\\nNo momento estamos fora do horário de atendimento. Funcionamos de segunda a sexta das 8h às 18h e sábado das 8h às 12h.\\n\\nJá registrei sua mensagem e nossa equipe vai te retornar assim que abrirmos!';\nreturn [{ json: { ...data, finalMessage } }];"
+      },
+      "id": "node-fora-horario",
+      "name": "Fora do Horário",
+      "position": [
+        1120,
+        432
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendText",
+        "textMessage": "={{ $json.finalMessage }}",
+        "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+        "numberToSend": "={{ $json.phone }}"
+      },
+      "id": "node-wts-transbordo",
+      "name": "Enviar WTS Transbordo",
+      "position": [
+        1792,
+        112
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendText",
+        "textMessage": "={{ $json.output.replace('[TRANSBORDO]', '').trim() }}",
+        "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+        "numberToSend": "={{ $('Verificar Horário').first().json.phone }}"
+      },
+      "id": "node-wts-normal",
+      "name": "Enviar WTS Normal",
+      "position": [
+        1568,
+        272
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendText",
+        "textMessage": "={{ $json.finalMessage }}",
+        "channelId": "a4607d4a-5919-42a9-a511-c41d1369cbf3",
+        "numberToSend": "={{ $json.phone }}"
+      },
+      "id": "node-wts-fora",
+      "name": "Enviar WTS Fora Horário",
+      "position": [
+        1344,
+        432
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1,
+      "credentials": {
+        "wtsApi": {
+          "id": "gOUDwwajpvT7w18v",
+          "name": "Conta_Teste"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Dentro do Horário?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Vicentinho AI",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Fora do Horário",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Extrair Dados": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Verificar Horário",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fora do Horário": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enviar WTS Fora Horário",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Formatar Transbordo": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Enviar WTS Transbordo",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Transbordo?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Formatar Transbordo",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Enviar WTS Normal",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Verificar Horário": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Dentro do Horário?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Vicentinho AI": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Transbordo?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook CRM": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Extrair Dados",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "index": 0,
+            "node": "Vicentinho AI",
+            "type": "ai_memory"
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vicentinho AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null
+}

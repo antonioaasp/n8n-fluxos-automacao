@@ -1,0 +1,211 @@
+{
+  "updatedAt": "2026-08-19T21:22:35.715Z",
+  "createdAt": "2026-08-19T21:22:32.134Z",
+  "id": "mIc5lrt8eIYaA6nt",
+  "name": "[Tool Webhook] Hotel Teste - Verificar Disponibilidade",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "webhook-disp",
+      "name": "Webhook_Trigger",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "hotel-teste-verificar-disponibilidade",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "hotel-teste-verificar-disponibilidade"
+    },
+    {
+      "id": "prepare-xml-disp",
+      "name": "Prepare_XML",
+      "parameters": {
+        "jsCode": "// Extrai body se vier via Webhook HTTP\nif ($json.body) {\n    $json = typeof $json.body === 'object' ? { ...$json.body } : { input: $json.body };\n}\nlet input = { ...$json };\n\nif (input.query && !input.input) { input.input = input.query; }\n\nif (input.input) {\n    if (typeof input.input === 'object' && input.input !== null) {\n        input = { ...input, ...input.input };\n    } else if (typeof input.input === 'string') {\n        const str = input.input.trim();\n        if (str.startsWith('{')) {\n            try {\n                const normalizedJson = str.replace(/'/g, '\"');\n                const parsed = JSON.parse(normalizedJson);\n                input = { ...input, ...parsed };\n            } catch (e) {}\n        }\n        if (!input.checkin) {\n            const delimiter = str.includes(',') ? ',' : (str.includes('&') ? '&' : ' ');\n            const pairs = str.split(delimiter);\n            const parsed = {};\n            pairs.forEach(pair => {\n                const parts = pair.split('=');\n                if (parts.length >= 2) {\n                    const key = parts[0].replace(/['\"{}\\s]/g, '').trim();\n                    const value = parts.slice(1).join('=').replace(/['\"{}\\s]/g, '').trim();\n                    parsed[key] = value;\n                }\n            });\n            input = { ...input, ...parsed };\n        }\n    }\n}\n\nconst checkin = input.checkin || input.checkIn || input.check_in || input.data_checkin || input.start_date || input.dataEntrada;\nconst checkout = input.checkout || input.checkOut || input.check_out || input.data_checkout || input.end_date || input.dataSaida;\nconst adults = parseInt(input.adults || input.adultos || input.guests || input.hospedes || 1, 10);\nconst children = parseInt(input.children || input.criancas || 0, 10);\n\nif (!checkin || !checkout) {\n    throw new Error('Parâmetros checkin e checkout são obrigatórios no formato AAAA-MM-DD. Recebido: ' + JSON.stringify(input));\n}\n\nfunction formatarData(dataStr) {\n    if (!dataStr) return '';\n    const str = String(dataStr).trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(str)) {\n        const [ano, mes, dia] = str.split('-');\n        return `${dia}/${mes}/${ano}`;\n    }\n    if (/^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(str)) {\n        const [ano, mes, dia] = str.split('/');\n        return `${dia}/${mes}/${ano}`;\n    }\n    if (/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(str)) {\n        return str;\n    }\n    return str;\n}\n\nconst checkinFormatado = formatarData(checkin);\nconst checkoutFormatado = formatarData(checkout);\n\nconst xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OTA_HotelAvailRQ xmlns=\"http://www.opentravel.org/OTA/2003/05\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opentravel.org/OTA/2003/05 OTA_HotelAvailRQ.xsd\" TimeStamp=\"${new Date().toISOString()}\" Target=\"Test\" Version=\"1\">\n  <AvailRequestSegments>\n    <AvailRequestSegment>\n      <HotelSearchCriteria>\n        <Criterion>\n          <HotelRef HotelCode=\"7382\"/>\n          <StayDateRange Start=\"${checkinFormatado}\" End=\"${checkoutFormatado}\"/>\n          <RoomStayCandidates>\n            <RoomStayCandidate Quantity=\"1\">\n              <GuestCounts>\n                <GuestCount AgeQualifyingCode=\"10\" Count=\"${adults}\"/>\n                ${children > 0 ? `<GuestCount AgeQualifyingCode=\"8\" Count=\"${children}\"/>` : ''}\n              </GuestCounts>\n            </RoomStayCandidate>\n          </RoomStayCandidates>\n        </Criterion>\n      </HotelSearchCriteria>\n    </AvailRequestSegment>\n  </AvailRequestSegments>\n</OTA_HotelAvailRQ>`;\n\nreturn [{ json: { xmlRequest: xml, checkin: checkinFormatado, checkout: checkoutFormatado, adults, children } }];\n"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QHqLMz3cP9dnsevF",
+          "name": "FOCO_api"
+        }
+      },
+      "id": "http-disp",
+      "name": "HTTP_Request",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "body": "={{ $json.xmlRequest }}",
+        "contentType": "raw",
+        "genericAuthType": "httpBasicAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/xml"
+            }
+          ]
+        },
+        "method": "POST",
+        "options": {},
+        "rawContentType": "application/xml",
+        "sendBody": true,
+        "sendHeaders": true,
+        "url": "https://homologacao-services-hotels.soufoco.com/v1/avaiability/ota/OTA_HotelAvailRQ"
+      },
+      "position": [
+        480,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3
+    },
+    {
+      "id": "xml-disp",
+      "name": "XML_Parser",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ],
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1
+    },
+    {
+      "id": "format-disp",
+      "name": "Format_Result",
+      "parameters": {
+        "jsCode": "function attr(obj, name) {\n    if (!obj) return undefined;\n    return obj[name] !== undefined ? obj[name] : obj['@' + name];\n}\n\nconst data = $json.OTA_HotelAvailRS || $json;\n\nif (!data || !data.RoomStays || !data.RoomStays.RoomStay) {\n    return [{ json: { disponivel: false, quartos: [], mensagem: 'Nenhum quarto disponível para o período solicitado.' } }];\n}\n\nlet roomStays = data.RoomStays.RoomStay;\nif (!Array.isArray(roomStays)) {\n    roomStays = [roomStays];\n}\n\nconst quartos = [];\n\nfor (const rs of roomStays) {\n    const roomType = rs.RoomTypes?.RoomType;\n    const ratePlan = rs.RatePlans?.RatePlan;\n    const totalObj = rs.Total || ratePlan?.Total;\n\n    const nome = attr(roomType?.RoomDescription, 'Name') || attr(roomType, 'RoomType') || 'Quarto';\n    const tipo = attr(roomType, 'RoomType') || '';\n    const ratePlanCode = attr(ratePlan, 'RatePlanCode') || '';\n    const valor = attr(totalObj, 'AmountAfterTax') || attr(totalObj, 'AmountBeforeTax') || '0.00';\n    const moeda = attr(totalObj, 'CurrencyCode') || 'BRL';\n\n    quartos.push({\n        nome,\n        tipo,\n        ratePlanCode,\n        valorTotal: parseFloat(valor).toFixed(2),\n        moeda\n    });\n}\n\nconst linhas = quartos.map(q => `- ${q.nome}: R$ ${q.valorTotal} (Total da estadia)`);\nconst mensagem = `Encontrei os seguintes quartos disponíveis:\\n${linhas.join('\\n')}`;\n\nreturn [{ json: { disponivel: quartos.length > 0, totalQuartos: quartos.length, quartos, mensagem } }];\n"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "respond-disp",
+      "name": "Respond_to_Webhook",
+      "parameters": {
+        "options": {},
+        "respondWith": "firstIncomingItem"
+      },
+      "position": [
+        1200,
+        0
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    }
+  ],
+  "connections": {
+    "Format_Result": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond_to_Webhook",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Request": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XML_Parser",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare_XML": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Request",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook_Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare_XML",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XML_Parser": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Format_Result",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "d0e84535-39d5-4102-822e-713914572300",
+  "activeVersionId": "d0e84535-39d5-4102-822e-713914572300",
+  "versionCounter": 1,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-19T21:22:32.136Z",
+      "createdAt": "2026-08-19T21:22:32.136Z",
+      "role": "workflow:owner",
+      "workflowId": "mIc5lrt8eIYaA6nt",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": []
+}

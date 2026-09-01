@@ -1,0 +1,22 @@
+# Arquivos de ambiente e segredos
+.env
+.env.*
+*.env
+.mcp.json
+mcp_config.json
+settings.json
+config.json
+
+# Backups, dumps e temporários
+*.backup*
+**/dumps/
+*.log
+scratch/
+.tmp/
+.pytest_cache/
+.venv/
+node_modules/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db

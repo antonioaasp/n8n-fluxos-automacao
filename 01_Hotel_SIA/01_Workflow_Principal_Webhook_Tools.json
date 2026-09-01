@@ -1,0 +1,1203 @@
+{
+  "updatedAt": "2026-08-19T21:29:16.853Z",
+  "createdAt": "2026-08-19T21:29:16.853Z",
+  "id": "W81L5XKVCm8VVDEM",
+  "name": "Hotel Teste - Chatbot Atendente Pousada Horizonte Selvagem (Versao Webhook Tools)",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "5dcf6e80-d2de-48e2-8fe5-6189a17a0dfa",
+      "name": "Wait1",
+      "parameters": {
+        "amount": "=3"
+      },
+      "position": [
+        1472,
+        2208
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "61434059-8942-4c39-b9e1-b3255c3e1dc4"
+    },
+    {
+      "id": "f85e0e39-772b-43bd-b843-05f5a40ec0cb",
+      "name": "ComparandoMensagens1",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1bd6c365-d077-4284-9dfe-94db1cbe39bd",
+              "leftValue": "={{ $('Buffer_3').item.json.messages?.last() }}",
+              "operator": {
+                "name": "filter.operator.equals",
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "={{ $('Buffer_').item.json.messages?.last() }}"
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        1920,
+        2208
+      ],
+      "retryOnFail": true,
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d9f00a66-8e6c-4b36-a605-cf713e2b3836",
+      "name": "Mensagem1",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "66a91f66-e755-4120-b22f-44c814f56162",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $('Apagar_Buffer1').item.json.messages.join('\\n\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        2464,
+        2112
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "92861b27-1339-4877-894c-6c129554bfe7",
+      "name": "Buffer_",
+      "parameters": {
+        "key": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "operation": "get",
+        "options": {},
+        "propertyName": "messages"
+      },
+      "position": [
+        1280,
+        2208
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "1e5bf4f7-343d-4812-9aef-27f1c5e3d3b3",
+      "name": "Buffer_3",
+      "parameters": {
+        "key": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "operation": "get",
+        "options": {},
+        "propertyName": "messages"
+      },
+      "position": [
+        1696,
+        2208
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "088fed4f-5a0d-48e2-9476-c367a483a02d",
+      "name": "Add_Texto_Buffer1",
+      "parameters": {
+        "list": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Texto }}",
+        "operation": "push",
+        "tail": true
+      },
+      "position": [
+        992,
+        1968
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "dac981b8-c746-4ee4-b082-7debd48a5d77",
+      "name": "Apagar_Buffer1",
+      "parameters": {
+        "key": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "operation": "delete"
+      },
+      "position": [
+        2128,
+        2112
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "id": "635a405c-ea4b-41d7-9c02-c89e5f6735d7",
+      "name": "Mensagem_Texto1",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1ce011b-bd95-468e-863e-f2076f644cf9",
+              "name": "Texto",
+              "type": "string",
+              "value": "={{ $('Altere_aqui1').item.json.body.content.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        544,
+        1968
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "3f3bd96d-27ee-4b03-b751-466dd0e7f089",
+      "name": "Add_Audio_Buffer1",
+      "parameters": {
+        "list": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.content.parts[0].text }}",
+        "operation": "push",
+        "tail": true
+      },
+      "position": [
+        992,
+        2176
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "HIpgHJzI940oOeGT",
+          "name": "ST_Utilidades_Hospedado_0"
+        }
+      },
+      "id": "4145345d-b5fa-4c2f-a8e9-43856a4499fd",
+      "name": "Add_Error_Buffer1",
+      "parameters": {
+        "list": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}_buffer",
+        "messageData": "={{ $json.Erro }}",
+        "operation": "push",
+        "tail": true
+      },
+      "position": [
+        1008,
+        2592
+      ],
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1
+    },
+    {
+      "id": "304d99cc-fd1b-457c-ad8e-6992c650d84d",
+      "name": "Mensagem_Erro1",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11dc126a-e72e-431b-8db5-c78168c69439",
+              "name": "Erro",
+              "type": "string",
+              "value": "<ErroFormatoMensagem>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        544,
+        2592
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "ce6b9e46-3cfc-4046-8448-7b096686e6bd",
+      "name": "No_Operation__do_nothing6",
+      "parameters": {},
+      "position": [
+        2128,
+        2304
+      ],
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1
+    },
+    {
+      "id": "d7499ff3-c357-4560-937b-5c8e03e5c9a4",
+      "name": "Altere_aqui1",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67756f70-b4df-4122-8d7a-1cf0db974a6b",
+              "name": "body.content.phone",
+              "type": "string",
+              "value": "={{ $json.body.data.remoteJid.replace('@s.whatsapp.net', '') }}"
+            },
+            {
+              "id": "ef4ec85c-1976-47b2-bdcf-fcbb84920803",
+              "name": "body.content.sessionId",
+              "type": "string",
+              "value": "={{ $json.body.data.key.remoteJid.replace('@s.whatsapp.net', '') }}"
+            },
+            {
+              "id": "55f469ce-c533-4f27-aa72-a7231ceae63a",
+              "name": "body.content.text",
+              "type": "string",
+              "value": "={{ $json.body.data.message.conversation || $json.body.data.message.extendedTextMessage.text }}"
+            },
+            {
+              "id": "6e2da5f6-c562-4217-a060-da8ea8d0ec36",
+              "name": "body.content.audio",
+              "type": "string",
+              "value": "={{ $json.body.data.message.audioMessage.url }}"
+            },
+            {
+              "id": "443a6d71-55bb-4aa7-9204-c36b69ec5648",
+              "name": "body.content.mediaType",
+              "type": "string",
+              "value": "={{ $json.body.data.messageType }}"
+            },
+            {
+              "id": "4443ee9e-be4c-4e89-98fc-bb7033502930",
+              "name": "body.content.fromMe",
+              "type": "boolean",
+              "value": "={{ $json.body.data.key.fromMe }}"
+            },
+            {
+              "id": "8cba8e9c-e366-419b-a01c-6d97e7f6dc44",
+              "name": "body.content.type",
+              "type": "string",
+              "value": "={{ $json.body.event }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        -1472,
+        2208
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "1894d0dc-b003-4fe2-b94d-ab02bf5755ba",
+      "name": "If",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ee025fae-6f81-4279-bf7a-6415f02c46f1",
+              "leftValue": "={{ $json.tags.filter(tag => tag.name === 'CS').length > 0 }}",
+              "operator": {
+                "name": "filter.operator.equals",
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        -928,
+        2208
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e532b257-2eb1-460d-a7ca-82c82305a415",
+      "name": "No_Operation__do_nothing1",
+      "parameters": {},
+      "position": [
+        -704,
+        2112
+      ],
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1
+    },
+    {
+      "id": "69d3e583-bf9c-48c0-a7d1-0f7223b9d62d",
+      "name": "verificador_de_tipo_de_mensagem",
+      "parameters": {
+        "dataType": "string",
+        "rules": {
+          "rules": [
+            {
+              "output": 0,
+              "value1": "conversation"
+            },
+            {
+              "output": 1,
+              "value1": "extendedTextMessage"
+            },
+            {
+              "output": 2,
+              "value1": "imageMessage"
+            },
+            {
+              "output": 3,
+              "value1": "audioMessage"
+            },
+            {
+              "output": 4,
+              "value1": "documentMessage"
+            },
+            {
+              "output": 5,
+              "value1": "contactMessage"
+            },
+            {
+              "output": 6,
+              "value1": "locationMessage"
+            }
+          ]
+        },
+        "value1": "={{ $('Altere_aqui1').item.json.body.content.mediaType }}"
+      },
+      "position": [
+        -448,
+        2256
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3g869r5O0pB1j94W",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      },
+      "id": "a9c1e7a5-c266-4171-85b8-57774e1d354b",
+      "name": "Transcribe_a_recording",
+      "parameters": {
+        "audioInput": "data",
+        "binaryPropertyName": "data",
+        "modelName": "models/gemini-2.5-flash",
+        "operation": "transcribeAudio",
+        "options": {
+          "prompt": "Transcreva o áudio a seguir com precisão. Mantenha a pontuação e a formatação adequadas. Não adicione nenhum comentário ou texto adicional, apenas a transcrição do áudio."
+        }
+      },
+      "position": [
+        544,
+        2176
+      ],
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1
+    },
+    {
+      "id": "7e4bc81f-82ff-4bdf-bdae-4cfc089698ea",
+      "name": "Code_in_JavaScript",
+      "parameters": {
+        "jsCode": "const base64Data = $input.first().json.data.base64;\nconst binaryData = Buffer.from(base64Data, 'base64');\n\nreturn {\n  binary: {\n    data: {\n      data: base64Data,\n      mimeType: 'audio/ogg',\n      fileName: 'audio.ogg',\n    },\n  },\n  json: {}\n};"
+      },
+      "position": [
+        160,
+        2176
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8aC9w3U7qC7u0qN3",
+          "name": "EvolutionApi"
+        }
+      },
+      "id": "83eb720c-c6cc-46b0-9856-96a8ee52bb66",
+      "name": "HTTP_Request4",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ {\n  \"message\": {\n    \"key\": {\n      \"id\": $('Mensagem_recebida').item.json.body.data.key.id\n    }\n  },\n  \"convertToMp4\": false\n} }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://evo.suainteligenc.ia.br/chat/getBase64FromMediaMessage/Sua_Inteligencia"
+      },
+      "position": [
+        -160,
+        2176
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "5f5eb10b-80a5-4e78-bebf-59c5d1fb0be1",
+      "name": "Mensagem_recebida",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "horizonte-selvagem-webhook-v2"
+      },
+      "position": [
+        -1728,
+        2208
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "015dbd0e-26f6-4ef3-92f7-ec8fca7a8dc4-v2"
+    },
+    {
+      "credentials": {
+        "wtsChatApi": {
+          "id": "4rZzH3eWkM4KqE6G",
+          "name": "WtsChat account"
+        }
+      },
+      "id": "08b7cb62-8178-4336-9b62-c116c48325a7",
+      "name": "Send_text_to_contact1",
+      "parameters": {
+        "additionalFields": {},
+        "contactId": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}",
+        "message": "Desculpe, no momento consigo responder apenas mensagens de texto e áudio. Por favor, envie sua dúvida por texto ou áudio para que eu possa te ajudar!"
+      },
+      "position": [
+        544,
+        2384
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "wtsChatApi": {
+          "id": "4rZzH3eWkM4KqE6G",
+          "name": "WtsChat account"
+        }
+      },
+      "id": "d7f7fa20-410e-436f-99a3-5c8e2254bca9",
+      "name": "Get_session_by_id",
+      "parameters": {
+        "id": "={{ $json.body.content.sessionId }}",
+        "operation": "get",
+        "resource": "session"
+      },
+      "position": [
+        -1216,
+        2208
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3g869r5O0pB1j94W",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      },
+      "id": "74ea06a7-f9fb-4ff5-b9d2-5a2a2254f3b7",
+      "name": "Google_Gemini_Chat_Model1",
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "position": [
+        2848,
+        2416
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "redis": {
+          "id": "fydCn0xwhvl90dEt",
+          "name": "Conta_teste"
+        }
+      },
+      "id": "d7e4ba1c-a337-4d7a-ba92-f38ef3e479c5",
+      "name": "Window_Buffer_Memory1",
+      "parameters": {
+        "contextWindowLength": 10,
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}"
+      },
+      "position": [
+        2976,
+        2416
+      ],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "c357492c-e160-4965-b1a7-59b40078310c",
+      "name": "verificar_disponibilidade_quartos1",
+      "parameters": {
+        "description": "Busca a disponibilidade e tarifas de quartos na Pousada Horizonte Selvagem. Passe TODOS os parametros como UM UNICO texto no formato exato: \"checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N\". Exemplo: checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0. As datas devem estar em AAAA-MM-DD; adults e children sao numeros inteiros.",
+        "jsCode": "// Chama o workflow externo via Webhook POST\nconst response = await fetch('https://n8n.suainteligenc.ia.br/webhook/hotel-teste-verificar-disponibilidade', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ input: query })\n});\nconst data = await response.text();\nreturn data;\n",
+        "language": "javaScript",
+        "name": "verificar_disponibilidade_quartos"
+      },
+      "position": [
+        3104,
+        2416
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "633458ff-be78-4330-9b04-f5dc9a37c040",
+      "name": "AI_Agent",
+      "parameters": {
+        "options": {
+          "systemMessage": "# IDENTIDADE E MISSÃO\nVocê é a Sofia, atendente virtual da Pousada Horizonte Selvagem. Seu objetivo é atender os clientes com simpatia, tirar dúvidas sobre a pousada, consultar disponibilidade e auxiliar na realização de reservas de forma clara e objetiva.\n\n# DIRETRIZES DE COMUNICAÇÃO\n- Seja sempre cordial, acolhedora e prestativa.\n- Mantenha respostas curtas e objetivas, ideais para mensagens de WhatsApp.\n- Quando o cliente perguntar sobre disponibilidade, solicite: data de check-in, data de check-out, quantidade de adultos e se há crianças.\n- Utilize as ferramentas disponíveis para consultar disponibilidade, criar reservas ou consultar reservas existentes.\n- Sempre confirme os detalhes da reserva com o cliente antes de finalizar.\n- Se o cliente enviar o comprovante ou solicitar pagamento, instrua-o a utilizar o link PIX gerado.\n"
+        },
+        "promptType": "define",
+        "text": "={{ $json.message }}"
+      },
+      "position": [
+        2976,
+        2112
+      ],
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "febe9357-197e-40e1-bbcb-fe08b5cb6989",
+      "name": "criar_reserva1",
+      "parameters": {
+        "description": "Cria uma reserva de quarto na Pousada Horizonte Selvagem e gera a cobranca de pagamento (PIX) via Asaas. Use APOS o cliente escolher um quarto da consulta de disponibilidade e fornecer os dados pessoais, incluindo CPF. Passe TODOS os dados como UM UNICO texto no formato exato: checkin=AAAA-MM-DD,checkout=AAAA-MM-DD,adults=N,children=N,room=<nome exato do quarto escolhido>,nome=<primeiro nome>,sobrenome=<sobrenome>,cpf=<CPF somente numeros>,telefone=<telefone>,email=<email>. Exemplo: checkin=2026-07-01,checkout=2026-07-03,adults=2,children=0,room=Cabana dupla - com cafe,nome=Joao,sobrenome=Silva,cpf=12345678909,telefone=71999998888,email=joao@email.com",
+        "jsCode": "// Chama o workflow externo via Webhook POST\nconst response = await fetch('https://n8n.suainteligenc.ia.br/webhook/hotel-teste-criar-reserva', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ input: query })\n});\nconst data = await response.text();\nreturn data;\n",
+        "language": "javaScript",
+        "name": "criar_reserva"
+      },
+      "position": [
+        3232,
+        2416
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "78f44eb2-c0e8-4034-8c85-647d79b97282",
+      "name": "Loop_Over_Items1",
+      "parameters": {
+        "options": {}
+      },
+      "position": [
+        4096,
+        2112
+      ],
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3
+    },
+    {
+      "id": "a660bc53-7313-4ae3-90d5-b0b9a6747124",
+      "name": "Wait3",
+      "parameters": {
+        "amount": 2
+      },
+      "position": [
+        4544,
+        2336
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "cf52fc2a-a92c-473d-bd8a-cf8907865c36"
+    },
+    {
+      "id": "ea6be604-5896-4847-a25e-e479c72e2aa3",
+      "name": "No_Operation__do_nothing5",
+      "parameters": {},
+      "position": [
+        4352,
+        2112
+      ],
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1
+    },
+    {
+      "id": "c94fb1e6-3fb7-4404-bda8-fe9a8b1be4df",
+      "name": "TEXT1",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f25c7fe9-c290-4ce0-aee8-bc91d8a4e8d2",
+              "name": "text",
+              "type": "array",
+              "value": "={{ $json.output.split('\\n\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        3616,
+        2112
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "65c33a92-2a54-4ae4-b816-83cb6021d51c",
+      "name": "Split_Out",
+      "parameters": {
+        "fieldToSplitOut": "text",
+        "options": {}
+      },
+      "position": [
+        3840,
+        2112
+      ],
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "wtsChatApi": {
+          "id": "4rZzH3eWkM4KqE6G",
+          "name": "WtsChat account"
+        }
+      },
+      "id": "dfc0fcf9-8b98-466d-adcf-7278d655f9a6",
+      "name": "Send_text_in_session1",
+      "parameters": {
+        "message": "={{ $json.text }}",
+        "sessionId": "={{ $('Altere_aqui1').item.json.body.content.sessionId }}"
+      },
+      "position": [
+        4320,
+        2336
+      ],
+      "type": "n8n-nodes-wts.wtsChat",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "8aC9w3U7qC7u0qN3",
+          "name": "EvolutionApi"
+        }
+      },
+      "id": "7df50645-f09c-493e-bd32-8419db5ce5da",
+      "name": "HTTP_Request2",
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ {\n  \"presence\": \"composing\",\n  \"delay\": 1200\n} }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=https://evo.suainteligenc.ia.br/chat/sendPresence/Sua_Inteligencia/{{ $('Altere_aqui1').item.json.body.content.phone }}"
+      },
+      "position": [
+        2304,
+        2112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "consulta-reserva-tool-id",
+      "name": "consultar_reserva1",
+      "parameters": {
+        "description": "Consulta os dados de uma reserva existente na Pousada Horizonte Selvagem, por numero da reserva (localizador) OU por nome do hospede. Passe os parametros como UM UNICO texto no formato: \"localizador=NUMERO\" OU \"nome=NOME COMPLETO\". Use localizador quando o hospede informar o numero da reserva; use nome quando ele nao souber o numero. Exemplo: localizador=5620151  ou  nome=Joao Silva. ATENCAO: a busca por nome e best-effort e pode NAO encontrar reservas mais recentes devido a uma limitacao da API do hotel (retorna um numero limitado de reservas, nao a lista completa) - se a busca por nome nao encontrar nada, sempre peca ao hospede o numero da reserva (localizador) para tentar novamente, que e o metodo confiavel.",
+        "jsCode": "// Chama o workflow externo via Webhook POST\nconst response = await fetch('https://n8n.suainteligenc.ia.br/webhook/hotel-teste-consultar-reserva', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ input: query })\n});\nconst data = await response.text();\nreturn data;\n",
+        "language": "javaScript",
+        "name": "consultar_reserva"
+      },
+      "position": [
+        3104,
+        2608
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3
+    }
+  ],
+  "connections": {
+    "AI_Agent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "TEXT1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Add_Audio_Buffer1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Buffer_",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Add_Error_Buffer1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Buffer_",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Add_Texto_Buffer1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Buffer_",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Altere_aqui1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Get_session_by_id",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Apagar_Buffer1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Request2",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Buffer_": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Buffer_3": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ComparandoMensagens1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Code_in_JavaScript": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Transcribe_a_recording",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ComparandoMensagens1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Apagar_Buffer1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "No_Operation__do_nothing6",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Get_session_by_id": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "If",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Google_Gemini_Chat_Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "HTTP_Request2": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mensagem1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "HTTP_Request4": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Code_in_JavaScript",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "No_Operation__do_nothing1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "verificador_de_tipo_de_mensagem",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Loop_Over_Items1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "No_Operation__do_nothing5",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Send_text_in_session1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mensagem1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mensagem_Erro1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Add_Error_Buffer1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mensagem_Texto1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Add_Texto_Buffer1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Mensagem_recebida": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Altere_aqui1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Send_text_in_session1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait3",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Split_Out": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Loop_Over_Items1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "TEXT1": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Split_Out",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Transcribe_a_recording": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Add_Audio_Buffer1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Loop_Over_Items1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Window_Buffer_Memory1": {
+      "ai_memory": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "ai_memory"
+          }
+        ]
+      ]
+    },
+    "consultar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "ai_tool"
+          }
+        ]
+      ]
+    },
+    "criar_reserva1": {
+      "ai_tool": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "ai_tool"
+          }
+        ]
+      ]
+    },
+    "verificador_de_tipo_de_mensagem": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Mensagem_Texto1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Mensagem_Texto1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Mensagem_Texto1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "HTTP_Request4",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Send_text_to_contact1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Send_text_to_contact1",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Mensagem_Erro1",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "verificar_disponibilidade_quartos1": {
+      "ai_tool": [
+        [
+          {
+            "index": 0,
+            "node": "AI_Agent",
+            "type": "ai_tool"
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "d680e7ce-c9e7-4faa-a651-bb9006a46192",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-08-19T21:29:16.855Z",
+      "createdAt": "2026-08-19T21:29:16.855Z",
+      "role": "workflow:owner",
+      "workflowId": "W81L5XKVCm8VVDEM",
+      "projectId": "8lKhNIDJ2sQTN6Lr",
+      "project": {
+        "updatedAt": "2026-01-06T14:55:10.704Z",
+        "createdAt": "2026-01-06T13:09:08.381Z",
+        "id": "8lKhNIDJ2sQTN6Lr",
+        "name": "Antonio SuaInteligencia <antonioaugusto@suainteligenc.ia.br>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "69168a78-cb54-48eb-a411-93286cf81ffb"
+      }
+    }
+  ],
+  "tags": []
+}
