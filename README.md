@@ -51,4 +51,4 @@ Fluxos_GitHub/
 ---
 
 ## 📄 Licença
-Uso interno e educacional.
+MIT — veja o arquivo [LICENSE](LICENSE).
